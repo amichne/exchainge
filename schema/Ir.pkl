@@ -1,0 +1,78 @@
+/// The host-neutral marketplace IR, schema version 1.
+///
+/// This module is the language-neutral contract. Implementations decode IR JSON
+/// into their own types; the conformance suite checks that each one accepts and
+/// rejects the same documents this schema does.
+@ModuleInfo { minPklVersion = "0.32.0" }
+module exchainge.Ir
+
+/// A name that is also safe as one directory segment.
+typealias Identity = String(matches(Regex("[A-Za-z0-9][A-Za-z0-9._-]*")))
+
+/// A normalized path below a root: no leading `./` or `/`, no trailing `/`, no `..`.
+typealias RelativePath =
+  String(
+    !isEmpty
+      && !contains("\\")
+      && !contains("\u{0}")
+      && split("/").every((part) -> !List("", ".", "..").contains(part))
+  )
+
+typealias NonEmpty = String(!isEmpty)
+
+typealias Kind = "SKILL" | "AGENT" | "COMMAND" | "HOOKS" | "MCP"
+
+class Person {
+  name: NonEmpty
+  email: NonEmpty?
+  url: NonEmpty?
+}
+
+/// A plugin directory relative to the marketplace root.
+class LocalSource {
+  type: "LOCAL"
+  path: RelativePath
+}
+
+/// A host-native source spec, carried verbatim and never fetched.
+class RemoteSource {
+  type: "REMOTE"
+  host: Identity
+  spec: Dynamic
+}
+
+typealias Source = LocalSource | RemoteSource
+
+/// A registered unit inside a plugin directory.
+class Component {
+  kind: Kind
+  name: NonEmpty
+  path: RelativePath
+}
+
+class Plugin {
+  name: Identity
+  source: Source
+  version: NonEmpty?
+  description: NonEmpty?
+  author: Person?
+  homepage: NonEmpty?
+  repository: NonEmpty?
+  license: NonEmpty?
+  keywords: Listing<NonEmpty>
+  components: Listing<Component>
+  /// Host-owned values keyed by host, then by section, kept for lossless return.
+  extensions: Dynamic
+}
+
+class Marketplace {
+  type: "EXCHAINGE_MARKETPLACE"
+  schemaVersion: Int(this == 1)
+  /// The host whose conventions the referenced payload bytes follow.
+  origin: Identity
+  name: Identity
+  owner: Person?
+  description: NonEmpty?
+  extensions: Dynamic
+  plugins: Listing<Plugin>(isDistinctBy((p) -> p.name))
+}

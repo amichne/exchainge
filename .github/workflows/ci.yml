@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  PKL_VERSION: 0.33.0
+  PKL_SHA256: b9a6ddea6b382b7d4db4cf78e77aa3858e0c8a7e02939d2ba298574b5d1fcc69
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3
+      - name: Install pinned Pkl
+        run: |
+          mkdir -p "$RUNNER_TEMP/pkl"
+          curl -fsSL -o "$RUNNER_TEMP/pkl/pkl" \
+            "https://github.com/apple/pkl/releases/download/${PKL_VERSION}/pkl-linux-amd64"
+          echo "${PKL_SHA256}  $RUNNER_TEMP/pkl/pkl" | sha256sum --check --strict
+          chmod +x "$RUNNER_TEMP/pkl/pkl"
+          echo "PKL_BIN=$RUNNER_TEMP/pkl/pkl" >> "$GITHUB_ENV"
+      - name: Format, lint, type-check, and test
+        run: bin/check

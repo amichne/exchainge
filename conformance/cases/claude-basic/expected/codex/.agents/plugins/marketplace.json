@@ -1,0 +1,20 @@
+{
+  "name": "example-tools",
+  "interface": {
+    "displayName": "Example Tools"
+  },
+  "plugins": [
+    {
+      "name": "review-kit",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/review-kit"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

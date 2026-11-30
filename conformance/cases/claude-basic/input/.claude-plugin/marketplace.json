@@ -1,0 +1,29 @@
+{
+  "name": "example-tools",
+  "owner": {
+    "name": "Example Maintainers",
+    "email": "maintainers@example.com"
+  },
+  "metadata": {
+    "description": "Review helpers for example projects.",
+    "version": "1.2.0"
+  },
+  "plugins": [
+    {
+      "name": "review-kit",
+      "source": "./plugins/review-kit",
+      "description": "Review a change with a checklist, a reviewer agent, and a session hook.",
+      "category": "development",
+      "tags": ["review", "quality"]
+    },
+    {
+      "name": "formatter",
+      "source": {
+        "source": "github",
+        "repo": "example/formatter",
+        "ref": "v2.0.0"
+      },
+      "description": "Format source files on request."
+    }
+  ]
+}
