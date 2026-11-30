@@ -1,0 +1,142 @@
+# Evaluation: a standalone marketplace exchange
+
+This document asks whether Slopsentral's marketplace representation, projection, and
+host mapping can become an independent tool. The tool would also ingest native
+marketplaces, normalize them, and reproject them to sibling hosts. It records the
+decision, the evidence behind it, and the next slices.
+
+## Verdict
+
+It is feasible, and the split is clean. About half of Slopsentral's projector is
+generic: host manifest shapes, layout, payload copying, root-variable rewriting,
+provenance sealing, and atomic publication. The rest is Slopsentral policy: its
+source graph, routing evidence, category heuristics, generated adapter text, and
+the Amp and Pi entrypoints. The generic half moves here. The policy half stays in
+Slopsentral and reaches exchainge through IR extensions.
+
+Ingestion adds one new requirement: **projection is lossy, so every loss must be
+explicit**. Exchainge reports each one as a finding. Nothing is dropped silently.
+
+## What v0 proves
+
+| Claim | Evidence |
+| --- | --- |
+| Claude and Codex marketplaces ingest into one IR | `conformance/cases/*/expected/ir.json` |
+| The IR projects to either host | Golden trees under `conformance/cases/*/expected/<host>/` |
+| A same-host projection is lossless | `test_projecting_to_the_origin_host_round_trips` re-ingests to an identical IR with no findings |
+| Cross-host losses are reported | Golden `<host>.findings.json` per case |
+| Python and the Pkl schema agree on the IR | `test_ir_contract.py`: both accept valid documents and reject the same seven invalid ones |
+| Output is never partial or replacing | CLI tests for existing, nested, symlinked, and missing-component inputs |
+
+A manual run on Slopsentral's published Codex tree also passed: five plugins and 534
+files went through `convert --from codex --to codex` with no findings. Every
+manifest came back JSON-equal to the original. It does not run in CI.
+
+None of this shows that a host loads the output. `claude plugin validate` and native
+Codex discovery remain separate evidence.
+
+## Coupling inventory
+
+| Slopsentral owner | Generic | Slopsentral-specific |
+| --- | --- | --- |
+| `tools/projection/Targets.pkl` | Codex, Claude, and Copilot manifest shapes | `license = "UNLICENSED"` default |
+| `tools/projection/Project.pkl` | Layout roots, reference targets, hook path rewriting, catalogs | Category from tags, brand colors, acronym titles, default prompts, `AGENTS.md` adapter text, the instruction-injector special case for Claude |
+| `tools/projection/Schema.pkl`, `Decode.pkl` | Reference kinds, safe paths, digests, plan shape | `RESOURCE` paths tied to `skills/*/scripts` and `schemas/` |
+| `tools/projection/materialize.py` | Copy plans, conflict detection, digests, seal check | `source/` prefix, Pi inventory |
+| `tools/projection/publish_directory.py` | Exclusive atomic rename | — (ported as `src/exchainge/publish.py`) |
+| `tools/projection/source-graph.mjs` | — | Catalog closure, AJV validation, routing evidence |
+| `tools/projection/Amp.pkl`, `Pi.pkl` | Host catalog shapes | Generated JavaScript and TypeScript entrypoints |
+
+## Design
+
+**Referential IR.** The IR names components by path inside each plugin directory. It
+does not embed file bytes. `origin` records whose conventions those bytes follow, so
+a projection knows what to translate. For example, it rewrites
+`${CLAUDE_PLUGIN_ROOT}` to `${PLUGIN_ROOT}` in hook and MCP files.
+
+**Shared fields plus host extensions.** Fields every host spells the same way are
+first-class: name, version, description, author, homepage, repository, license,
+keywords, and components. Everything else is kept verbatim under
+`extensions.<host>.<section>`. A same-host projection restores those values. A
+cross-host projection reports each one as `DROPPED`, unless an IR field already
+holds the same value.
+
+**Findings, not silence.** Each projection returns findings with one of five codes:
+
+| Code | Meaning |
+| --- | --- |
+| `DERIVED` | A required target field was synthesized, such as a Claude owner or a Codex interface |
+| `DROPPED` | A value has no slot on the target |
+| `REFERENCE_ONLY` | The files are copied, but the target does not register them, such as Claude agents on Codex |
+| `OMITTED` | A whole plugin is absent, such as a GitHub source on Codex |
+| `REWRITTEN` | Payload bytes changed, such as a root variable or merged hook files |
+
+**Slopsentral's policy becomes input.** Slopsentral computes a Codex category, brand
+color, or default prompt and writes it to `extensions.codex`. Exchainge emits it and
+derives nothing. The source graph, evidence checks, and adapter text stay in
+Slopsentral.
+
+## Pkl as the IR contract
+
+**Decision:** `schema/Ir.pkl` is the language-neutral IR contract. It replaces a
+hand-written JSON Schema.
+
+Pkl expresses the IR's constraints directly. Examples are identities, normalized
+relative paths, closed component kinds, the discriminated source union, and unique
+plugin names. Slopsentral already uses Pkl for the same purpose.
+
+Caveat: Pkl checks constraints when it evaluates a value, not when host-language
+code compiles. Generated bindings such as `pkl-gen-go` carry the *shape*: structs,
+optional fields, and literal unions. Refinements such as `String(matches(...))`
+become plain strings in the generated code. That leaves two ways to enforce
+refinements:
+
+1. Decode through the Pkl evaluator at runtime. This is what `pkl-go` does, and it
+   needs the `pkl` binary.
+2. Reimplement the checks in the native decoder. Shared fixtures keep the two
+   honest. v0 does this.
+
+Pkl is less suited to the ingestion and projection logic itself. That logic walks
+files, rewrites bytes, merges hook documents, and works in both directions. It
+stays in code.
+
+## Gaps in v0
+
+- **Hosts.** Only Claude and Codex are covered. Copilot comes next, because its
+  shapes already exist in `Targets.pkl`. Amp and Pi follow, but they need a decision
+  on who owns their generated entrypoints.
+- **Hook semantics.** Event names pass through without validation. The Codex
+  `${PLUGIN_ROOT}` variable is taken from Slopsentral's current output, and native
+  expansion is unverified, especially inside `.mcp.json`.
+- **Claude custom paths.** Custom `commands`, `agents`, and `skills` paths, and
+  inline `hooks` or `mcpServers` objects, are kept only as extensions.
+- **Codex agents.** Slopsentral's `agents/*.toml` files are copied but not modeled.
+- **Provenance.** `marketplace-lock.json`, digests, and the two-phase seal are not
+  ported yet.
+- **Formatting.** Round trips are equal as JSON, not byte for byte.
+- **Instructions.** Slopsentral's `INSTRUCTION` kind has no IR equivalent yet. Both
+  hosts deliver instructions through hooks.
+- **Remote sources.** They are carried but never fetched. A cross-host remote
+  source is omitted, even when the target could express an equivalent Git source.
+
+## Next slices
+
+Each slice is one pull request with its own fixtures.
+
+1. **Provenance.** Port digests and the seal into a host-neutral
+   `exchainge-lock.json`.
+2. **Copilot host.** Ingest and project, with a fixture taken from Slopsentral's
+   `.github/plugin`.
+3. **Slopsentral adapter.** Slopsentral emits IR in place of its plan input and runs
+   `exchainge project`. Diff the result against today's published trees until it
+   matches.
+4. **Git source mapping.** Map Claude `github` and `url` sources to their Codex
+   equivalents where one exists.
+5. **Go port.** Generate structs from `Ir.pkl` with `pkl-gen-go`. Port `jsonvalue`,
+   `ir`, the hosts, and `publish`, in that order. Run the same `conformance/`
+   directory. `golang.org/x/sys/unix` exposes the exclusive rename calls on Darwin
+   and Linux. The port is done when the Go binary passes every case and the Python
+   tree can be deleted.
+
+The Go port stays cheap because the contract does not live in Python. It lives in
+`schema/Ir.pkl`, `conformance/`, and the CLI's JSON outcomes.

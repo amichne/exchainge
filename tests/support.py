@@ -1,0 +1,61 @@
+"""Shared paths and helpers for the conformance and CLI tests."""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from exchainge.jsonvalue import Json
+
+ROOT = Path(__file__).resolve().parent.parent
+CASES = sorted(p for p in (ROOT / "conformance/cases").iterdir() if p.is_dir())
+UPDATE = os.environ.get("EXCHAINGE_UPDATE_GOLDENS") == "1"
+EXECUTABLE = 0o111
+
+
+def case_spec(case: Path) -> tuple[str, list[str]]:
+    spec = json.loads((case / "case.json").read_bytes())
+    return spec["origin"], spec["targets"]
+
+
+def tree(root: Path) -> dict[str, tuple[bytes, bool]]:
+    """Bytes and the executable bit, the two file properties Git preserves."""
+    return {
+        p.relative_to(root).as_posix(): (p.read_bytes(), bool(p.stat().st_mode & EXECUTABLE))
+        for p in sorted(root.rglob("*"))
+        if p.is_file()
+    }
+
+
+def pkl_check(document: Path) -> subprocess.CompletedProcess[str]:
+    pkl = os.environ.get("PKL_BIN", "pkl")
+    return subprocess.run(
+        [
+            pkl,
+            "eval",
+            "--no-project",
+            "--no-cache",
+            "--color",
+            "never",
+            "-p",
+            "input=" + document.resolve().as_uri(),
+            str(ROOT / "schema/Check.pkl"),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=120,
+    )
+
+
+def without_empty(value: Json) -> Json:
+    """Pkl renders absent listings and objects as empty; the Python codec omits them."""
+    if isinstance(value, dict):
+        return {k: without_empty(v) for k, v in value.items() if v not in ([], {})}
+    if isinstance(value, list):
+        return [without_empty(v) for v in value]
+    return value

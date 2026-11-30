@@ -1,0 +1,15 @@
+{
+  "type": "EXCHAINGE_MARKETPLACE",
+  "schemaVersion": 1,
+  "origin": "claude",
+  "name": "invalid",
+  "plugins": [
+    {
+      "name": "nested/solo",
+      "source": {
+        "type": "LOCAL",
+        "path": "plugins/solo"
+      }
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+/// Decode an IR JSON file named by `-p input=<uri>` and render it through the typed schema.
+///
+/// JSON arrives as `Dynamic`. Each level is checked for unknown fields and
+/// converted explicitly, so every constraint in `Ir.pkl` applies to the input.
+@ModuleInfo { minPklVersion = "0.32.0" }
+module exchainge.Check
+
+import "pkl:json"
+
+import "Ir.pkl"
+
+function checked(raw: Dynamic, keys: List<String>): Dynamic =
+  let (extra = raw.toMap().keys.filter((k) -> !keys.contains(k)))
+    if (extra.isEmpty) raw else throw("Unknown IR field: \(extra.toList().sort().first)")
+
+function person(raw: Dynamic): Ir.Person =
+  checked(raw, List("name", "email", "url")).toTyped(Ir.Person)
+
+function source(raw: Dynamic): Ir.Source =
+  if (raw.getPropertyOrNull("type") == "LOCAL")
+    checked(raw, List("type", "path")).toTyped(Ir.LocalSource)
+  else if (raw.getPropertyOrNull("type") == "REMOTE")
+    checked(raw, List("type", "host", "spec")).toTyped(Ir.RemoteSource)
+  else
+    throw("IR source type must be LOCAL or REMOTE")
+
+function component(raw: Dynamic): Ir.Component =
+  checked(raw, List("kind", "name", "path")).toTyped(Ir.Component)
+
+function plugin(raw: Dynamic): Ir.Plugin = (
+  checked(
+    raw,
+    List(
+      "name",
+      "source",
+      "version",
+      "description",
+      "author",
+      "homepage",
+      "repository",
+      "license",
+      "keywords",
+      "components",
+      "extensions",
+    ),
+  ).toTyped(Ir.Plugin)
+) {
+  source = module.source(raw.source)
+  author = if (raw.getPropertyOrNull("author") == null) null else person(raw.author)
+  keywords = new Listing<Ir.NonEmpty> {
+    for (k in raw.getPropertyOrNull("keywords") ?? new Listing {}) { k }
+  }
+  components = new Listing<Ir.Component> {
+    for (c in raw.getPropertyOrNull("components") ?? new Listing {}) { component(c) }
+  }
+  extensions = raw.getPropertyOrNull("extensions") ?? new Dynamic {}
+}
+
+function marketplace(raw: Dynamic): Ir.Marketplace = (
+  checked(
+    raw,
+    List(
+      "type",
+      "schemaVersion",
+      "origin",
+      "name",
+      "owner",
+      "description",
+      "extensions",
+      "plugins",
+    ),
+  ).toTyped(Ir.Marketplace)
+) {
+  owner = if (raw.getPropertyOrNull("owner") == null) null else person(raw.owner)
+  extensions = raw.getPropertyOrNull("extensions") ?? new Dynamic {}
+  plugins = new Listing<Ir.Plugin> { for (p in raw.plugins) { plugin(p) } }
+}
+
+output {
+  value = marketplace((new json.Parser {}).parse(read(read("prop:input"))) as Dynamic)
+  renderer = new JsonRenderer { omitNullProperties = true }
+}

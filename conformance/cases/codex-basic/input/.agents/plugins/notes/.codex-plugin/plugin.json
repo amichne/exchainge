@@ -1,0 +1,22 @@
+{
+  "name": "notes",
+  "version": "0.3.0",
+  "description": "Capture decisions as notes during a session.",
+  "author": {
+    "name": "Example Maintainers"
+  },
+  "license": "UNLICENSED",
+  "keywords": ["notes"],
+  "skills": "./skills/",
+  "hooks": ["./hooks/session.hooks.json"],
+  "interface": {
+    "displayName": "Notes",
+    "shortDescription": "Capture decisions as notes during a session.",
+    "longDescription": "Capture decisions as notes during a session.",
+    "developerName": "Example Maintainers",
+    "category": "Productivity",
+    "capabilities": ["Interactive", "Write"],
+    "brandColor": "#7C3AED",
+    "defaultPrompt": ["Use Notes for this task."]
+  }
+}

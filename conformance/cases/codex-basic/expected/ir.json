@@ -1,0 +1,73 @@
+{
+  "type": "EXCHAINGE_MARKETPLACE",
+  "schemaVersion": 1,
+  "origin": "codex",
+  "name": "notebook",
+  "extensions": {
+    "codex": {
+      "marketplace": {
+        "interface": {
+          "displayName": "Notebook"
+        }
+      }
+    }
+  },
+  "plugins": [
+    {
+      "name": "notes",
+      "source": {
+        "type": "LOCAL",
+        "path": ".agents/plugins/notes"
+      },
+      "version": "0.3.0",
+      "description": "Capture decisions as notes during a session.",
+      "author": {
+        "name": "Example Maintainers"
+      },
+      "license": "UNLICENSED",
+      "keywords": [
+        "notes"
+      ],
+      "components": [
+        {
+          "kind": "SKILL",
+          "name": "take-notes",
+          "path": "skills/take-notes"
+        },
+        {
+          "kind": "HOOKS",
+          "name": "session.hooks",
+          "path": "hooks/session.hooks.json"
+        }
+      ],
+      "extensions": {
+        "codex": {
+          "entry": {
+            "policy": {
+              "installation": "AVAILABLE",
+              "authentication": "ON_INSTALL"
+            },
+            "category": "Productivity"
+          },
+          "manifest": {
+            "interface": {
+              "displayName": "Notes",
+              "shortDescription": "Capture decisions as notes during a session.",
+              "longDescription": "Capture decisions as notes during a session.",
+              "developerName": "Example Maintainers",
+              "category": "Productivity",
+              "capabilities": [
+                "Interactive",
+                "Write"
+              ],
+              "brandColor": "#7C3AED",
+              "defaultPrompt": [
+                "Use Notes for this task."
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

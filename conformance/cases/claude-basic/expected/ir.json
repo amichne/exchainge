@@ -1,0 +1,103 @@
+{
+  "type": "EXCHAINGE_MARKETPLACE",
+  "schemaVersion": 1,
+  "origin": "claude",
+  "name": "example-tools",
+  "owner": {
+    "name": "Example Maintainers",
+    "email": "maintainers@example.com"
+  },
+  "description": "Review helpers for example projects.",
+  "extensions": {
+    "claude": {
+      "marketplace": {
+        "metadata": {
+          "description": "Review helpers for example projects.",
+          "version": "1.2.0"
+        }
+      }
+    }
+  },
+  "plugins": [
+    {
+      "name": "review-kit",
+      "source": {
+        "type": "LOCAL",
+        "path": "plugins/review-kit"
+      },
+      "version": "1.2.0",
+      "description": "Review a change with a checklist, a reviewer agent, and a session hook.",
+      "author": {
+        "name": "Example Maintainers"
+      },
+      "homepage": "https://example.com/review-kit",
+      "license": "MIT",
+      "keywords": [
+        "review",
+        "checklist"
+      ],
+      "components": [
+        {
+          "kind": "SKILL",
+          "name": "review",
+          "path": "skills/review"
+        },
+        {
+          "kind": "AGENT",
+          "name": "reviewer",
+          "path": "agents/reviewer.md"
+        },
+        {
+          "kind": "COMMAND",
+          "name": "review",
+          "path": "commands/review.md"
+        },
+        {
+          "kind": "HOOKS",
+          "name": "hooks",
+          "path": "hooks/hooks.json"
+        },
+        {
+          "kind": "MCP",
+          "name": "mcp",
+          "path": ".mcp.json"
+        }
+      ],
+      "extensions": {
+        "claude": {
+          "entry": {
+            "description": "Review a change with a checklist, a reviewer agent, and a session hook.",
+            "category": "development",
+            "tags": [
+              "review",
+              "quality"
+            ]
+          },
+          "manifest": {
+            "outputStyles": "./styles/"
+          }
+        }
+      }
+    },
+    {
+      "name": "formatter",
+      "source": {
+        "type": "REMOTE",
+        "host": "claude",
+        "spec": {
+          "source": "github",
+          "repo": "example/formatter",
+          "ref": "v2.0.0"
+        }
+      },
+      "description": "Format source files on request.",
+      "extensions": {
+        "claude": {
+          "entry": {
+            "description": "Format source files on request."
+          }
+        }
+      }
+    }
+  ]
+}

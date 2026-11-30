@@ -1,0 +1,22 @@
+{
+  "type": "EXCHAINGE_MARKETPLACE",
+  "schemaVersion": 1,
+  "origin": "claude",
+  "name": "invalid",
+  "plugins": [
+    {
+      "name": "solo",
+      "source": {
+        "type": "LOCAL",
+        "path": "plugins/solo"
+      },
+      "components": [
+        {
+          "kind": "SKILL",
+          "name": "escape",
+          "path": "../escape"
+        }
+      ]
+    }
+  ]
+}
