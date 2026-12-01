@@ -3,7 +3,7 @@
 /// JSON arrives as `Dynamic`. Each level is checked for unknown fields and
 /// converted explicitly, so every constraint in `Ir.pkl` applies to the input.
 @ModuleInfo { minPklVersion = "0.32.0" }
-module exchainge.Check
+module xchg.Check
 
 import "pkl:json"
 

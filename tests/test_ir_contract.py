@@ -9,8 +9,8 @@ from typing import TYPE_CHECKING
 import pytest
 from support import INGEST_CASES, IR_CASES, ROOT, ir_document, pkl_check, without_empty
 
-from exchainge import ir
-from exchainge.jsonvalue import Rejected, dumps, load
+from xchg import ir
+from xchg.jsonvalue import Rejected, dumps, load
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -22,7 +22,7 @@ VALID = [
 ]
 INVALID_DIR = ROOT / "conformance/ir/invalid"
 EXPECTED: dict[str, str] = json.loads((INVALID_DIR / "expected.json").read_bytes())
-SCHEMA_REJECTION = re.compile(r"at exchainge\.(Ir|Check)\b")
+SCHEMA_REJECTION = re.compile(r"at xchg\.(Ir|Check)\b")
 
 
 def _id(path: Path) -> str:

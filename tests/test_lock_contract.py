@@ -12,9 +12,9 @@ from support import ROOT, pkl_check, without_empty
 if TYPE_CHECKING:
     from pathlib import Path
 
-GOLDEN_LOCKS = sorted((ROOT / "conformance/cases").glob("*/expected/*/**/exchainge-lock.json"))
+GOLDEN_LOCKS = sorted((ROOT / "conformance/cases").glob("*/expected/*/**/xchg-lock.json"))
 INVALID = sorted((ROOT / "conformance/lock/invalid").glob("*.json"))
-SCHEMA_REJECTION = re.compile(r"at exchainge\.(Lock|CheckLock|Check|Ir)\b")
+SCHEMA_REJECTION = re.compile(r"at xchg\.(Lock|CheckLock|Check|Ir)\b")
 
 
 def _id(path: Path) -> str:

@@ -18,10 +18,10 @@ from support import (
     tree,
 )
 
-from exchainge import ir
-from exchainge.hosts import HOSTS
-from exchainge.jsonvalue import Rejected, dumps
-from exchainge.publish import publish
+from xchg import ir
+from xchg.hosts import HOSTS
+from xchg.jsonvalue import Rejected, dumps
+from xchg.publish import publish
 
 if TYPE_CHECKING:
     from pathlib import Path

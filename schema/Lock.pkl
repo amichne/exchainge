@@ -3,7 +3,7 @@
 /// A projection writes it beside the host catalog. Ingest verifies a tree against
 /// it and rejects any difference with LOCK_MISMATCH.
 @ModuleInfo { minPklVersion = "0.32.0" }
-module exchainge.Lock
+module xchg.Lock
 
 import "Ir.pkl"
 
@@ -27,7 +27,7 @@ class LockedPlugin {
 }
 
 class Lock {
-  type: "EXCHAINGE_LOCK"
+  type: "XCHG_LOCK"
   schemaVersion: Int(this == 1)
   /// The host whose layout the locked tree follows.
   host: Ir.Identity

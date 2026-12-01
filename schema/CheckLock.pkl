@@ -1,6 +1,6 @@
 /// Decode a lock JSON file named by `-p input=<uri>` and render it through the typed schema.
 @ModuleInfo { minPklVersion = "0.32.0" }
-module exchainge.CheckLock
+module xchg.CheckLock
 
 import "pkl:json"
 

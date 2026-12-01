@@ -12,10 +12,10 @@ generic: host manifest shapes, layout, payload copying, root-variable rewriting,
 provenance sealing, and atomic publication. The rest is Slopsentral policy: its
 source graph, routing evidence, category heuristics, generated adapter text, and
 the Amp and Pi entrypoints. The generic half moves here. The policy half stays in
-Slopsentral and reaches exchainge through IR extensions.
+Slopsentral and reaches xchg through IR extensions.
 
 Ingestion adds one new requirement: **projection is lossy, so every loss must be
-explicit**. Exchainge reports each one as a finding. Nothing is dropped silently.
+explicit**. xchg reports each one as a finding. Nothing is dropped silently.
 
 ## What v0 proves
 
@@ -27,7 +27,7 @@ explicit**. Exchainge reports each one as a finding. Nothing is dropped silently
 | Cross-host losses are reported | Golden `<host>.findings.json` per case |
 | Python and the Pkl schema agree on the IR | `test_ir_contract.py`: both accept valid documents and reject the same seven invalid ones |
 | Output is never partial or replacing | CLI tests for existing, nested, symlinked, and missing-component inputs |
-| Every projection is locked, and drift is rejected | `exchainge-lock.json` in every golden tree; the `codex-lock-drift` case rejects with `LOCK_MISMATCH` |
+| Every projection is locked, and drift is rejected | `xchg-lock.json` in every golden tree; the `codex-lock-drift` case rejects with `LOCK_MISMATCH` |
 | Provenance passes through unchanged | The `codex-locked` case carries `provenance` from its input lock to the IR and to both projections |
 | Reprojecting a locked tree is byte-identical | `test_reprojecting_a_locked_projection_is_byte_identical` |
 
@@ -52,7 +52,7 @@ Codex discovery remain separate evidence.
 | `tools/projection/Project.pkl` | Layout roots, reference targets, hook path rewriting, catalogs | Category from tags, brand colors, acronym titles, default prompts, `AGENTS.md` adapter text, the instruction-injector special case for Claude |
 | `tools/projection/Schema.pkl`, `Decode.pkl` | Reference kinds, safe paths, digests, plan shape | `RESOURCE` paths tied to `skills/*/scripts` and `schemas/` |
 | `tools/projection/materialize.py` | Copy plans, conflict detection, digests, seal check | `source/` prefix, Pi inventory |
-| `tools/projection/publish_directory.py` | Exclusive atomic rename | — (ported as `src/exchainge/publish.py`) |
+| `tools/projection/publish_directory.py` | Exclusive atomic rename | — (ported as `src/xchg/publish.py`) |
 | `tools/projection/source-graph.mjs` | — | Catalog closure, AJV validation, routing evidence |
 | `tools/projection/Amp.pkl`, `Pi.pkl` | Host catalog shapes | Generated JavaScript and TypeScript entrypoints |
 
@@ -91,7 +91,7 @@ holds the same value.
 | `REWRITTEN` | Payload bytes changed, such as a root variable or merged hook files |
 
 **Slopsentral's policy becomes input.** Slopsentral computes a Codex category, brand
-color, or default prompt and writes it to `extensions.codex`. Exchainge emits it and
+color, or default prompt and writes it to `extensions.codex`. xchg emits it and
 derives nothing. The source graph, evidence checks, and adapter text stay in
 Slopsentral.
 
@@ -124,7 +124,7 @@ stays in code.
 Slopsentral seals a projection in two phases. It evaluates the plan, digests the
 materialized payloads, then evaluates again with those digests and checks that
 nothing moved. That design follows from a Pkl plan that must name digests it
-cannot compute itself. Exchainge computes the files in code, so one pass is enough:
+cannot compute itself. xchg computes the files in code, so one pass is enough:
 it projects every file, then digests the final bytes into the lock.
 
 Three choices differ from Slopsentral's `marketplace-lock.json`:
@@ -136,7 +136,7 @@ Three choices differ from Slopsentral's `marketplace-lock.json`:
 - **Executable bits are locked.** Git preserves them, and a script that loses its
   bit breaks as surely as one whose bytes change.
 - **Provenance is input.** `sourceDigest` and `generatedAt` come from the IR,
-  stated by the producer. Exchainge reads no clock and no Git state, so identical
+  stated by the producer. xchg reads no clock and no Git state, so identical
   inputs give identical locks.
 
 Ingest verifies a lock whenever one is present. A stale lock fails loudly rather
@@ -146,10 +146,10 @@ edited tree on purpose, delete its lock.
 ## Gaps in v0
 
 - **Hosts.** Claude, Codex, Copilot, Amp, and Pi are covered. Decision
-  (2026-11-30): exchainge generates entrypoints from the IR, and Slopsentral
+  (2026-11-30): xchg generates entrypoints from the IR, and Slopsentral
   supplies only policy through extensions. Pi's hook runtime (`adapter.ts`,
   `controls.ts`) manages Slopsentral's private Python runtime and settings. It stays
-  a Slopsentral file that the IR names. Exchainge generates the entrypoint that
+  a Slopsentral file that the IR names. xchg generates the entrypoint that
   loads it.
 - **Pi conventions (unverified natively).** Taken from Slopsentral's `Pi.pkl`:
   - The tree is `.pi/<marketplace>`. It holds a `{name, plugins: [{name, path}]}`
@@ -178,10 +178,10 @@ edited tree on purpose, delete its lock.
     `agent.start` context. It uses Slopsentral's template text exactly.
   - The optional `extensions.amp.entrypoint.skillResultGuidance` adds Slopsentral's
     text to scripted skill loads.
-  - Ingest accepts only an `index.js` that exchainge would generate; otherwise it
+  - Ingest accepts only an `index.js` that xchg would generate; otherwise it
     rejects with `UNSUPPORTED_ENTRYPOINT`.
   - Slopsentral's `capabilities.json` is Slopsentral's own declaration. It arrives
-    as a composed file, not as exchainge output.
+    as a composed file, not as xchg output.
 - **Hook semantics.** Event names pass through without validation, so Claude's
   `SessionStart` reaches Copilot unchanged and Copilot's `sessionStart` reaches
   Claude unchanged. Slopsentral publishes Claude-style names to Copilot today. The
@@ -190,7 +190,7 @@ edited tree on purpose, delete its lock.
 - **Claude custom paths.** Custom `commands`, `agents`, and `skills` paths, and
   inline `hooks` or `mcpServers` objects, are kept only as extensions.
 - **Codex agents.** Slopsentral's `agents/*.toml` files are copied but not modeled.
-- **Provenance.** Ported as `exchainge-lock.json`; see [Provenance](#provenance).
+- **Provenance.** Ported as `xchg-lock.json`; see [Provenance](#provenance).
   Slopsentral's `sourcePath` mapping from authored source to plugin paths is not
   carried. It belongs to the Slopsentral adapter slice.
 - **Copilot conventions (unverified natively).** All of the following are taken
@@ -205,7 +205,7 @@ edited tree on purpose, delete its lock.
   - A `model:` frontmatter line is removed from foreign agents, because its value
     names another host's models.
 
-  The lock at `.github/plugin/exchainge-lock.json` is new: Slopsentral writes no lock
+  The lock at `.github/plugin/xchg-lock.json` is new: Slopsentral writes no lock
   for Copilot.
 - **Hook translation.** Only command hooks cross between the Claude and Copilot
   formats. The core fields are the command, matcher, and timeout. Anything else,
@@ -224,21 +224,21 @@ edited tree on purpose, delete its lock.
 
 Each slice is one pull request with its own fixtures.
 
-1. **Provenance.** Done: a host-neutral `exchainge-lock.json`, verified on ingest.
+1. **Provenance.** Done: a host-neutral `xchg-lock.json`, verified on ingest.
 2. **Copilot host.** Done: ingest, projection, and hook-format translation.
 3. **Composition and instructions.** Done: `COMPOSED` plugins, component sources,
    support `files`, the `INSTRUCTION` kind, and lock `sources`.
 4. **Amp and Pi hosts.** Done. Pi's hook runtime stays a Slopsentral file that the
    IR names.
 5. **Slopsentral adapter.**
-   - **Shadow: done** (amichne/slopsentral#184). Exchainge is public. Slopsentral
+   - **Shadow: done** (amichne/slopsentral#184). xchg is public. Slopsentral
      pins it by commit, emits IR from its source graph, and its CI compares
-     exchainge's projection of every harness with the native output against a
+     xchg's projection of every harness with the native output against a
      reviewed baseline. The only differences:
      - the lock is renamed;
      - Pi omits Slopsentral's empty root `AGENTS.md` and `native-inventory.json`;
      - Pi hook files hold raw commands.
-   - **Cutover: pending approval.** Publish exchainge's trees and delete
+   - **Cutover: pending approval.** Publish xchg's trees and delete
      `tools/projection`. This changes what Slopsentral delivers to users, so it
      needs the owner's explicit go-ahead.
 6. **Git source mapping.** Map Claude `github` and `url` sources to their Codex

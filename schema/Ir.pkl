@@ -4,7 +4,7 @@
 /// into their own types; the conformance suite checks that each one accepts and
 /// rejects the same documents this schema does.
 @ModuleInfo { minPklVersion = "0.32.0" }
-module exchainge.Ir
+module xchg.Ir
 
 /// A name that is also safe as one directory segment.
 typealias Identity = String(matches(Regex("[A-Za-z0-9][A-Za-z0-9._-]*")))
@@ -83,7 +83,7 @@ class Plugin {
   extensions: Dynamic
 }
 
-/// Producer-stated origin of the marketplace. Exchainge carries it and never invents it.
+/// Producer-stated origin of the marketplace. xchg carries it and never invents it.
 class Provenance {
   /// A digest of the producer's source tree, in the producer's own format.
   sourceDigest: NonEmpty?
@@ -92,7 +92,7 @@ class Provenance {
 }
 
 class Marketplace {
-  type: "EXCHAINGE_MARKETPLACE"
+  type: "XCHG_MARKETPLACE"
   schemaVersion: Int(this == 1)
   /// The host whose conventions the referenced payload bytes follow.
   origin: Identity
