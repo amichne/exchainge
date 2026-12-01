@@ -1,9 +1,11 @@
 {
   "dot-prefixed-path.json": "UNSAFE_PATH",
   "duplicate-plugin.json": "DUPLICATE_PLUGIN",
+  "empty-provenance.json": "INVALID_SHAPE",
   "parent-path.json": "UNSAFE_PATH",
   "unknown-field.json": "UNKNOWN_FIELD",
   "unknown-kind.json": "INVALID_SHAPE",
+  "unknown-provenance-field.json": "UNKNOWN_FIELD",
   "unsafe-name.json": "INVALID_NAME",
   "wrong-version.json": "UNSUPPORTED_IR"
 }

@@ -1,0 +1,17 @@
+{
+  "type": "EXCHAINGE_LOCK",
+  "schemaVersion": 1,
+  "host": "codex",
+  "marketplace": "invalid",
+  "plugins": [
+    {
+      "name": "solo",
+      "path": ".agents/plugins/solo",
+      "files": {
+        "a.sh": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "b.sh": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "executables": ["b.sh", "a.sh"]
+    }
+  ]
+}

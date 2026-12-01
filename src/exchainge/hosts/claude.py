@@ -17,6 +17,7 @@ from exchainge.hosts.base import (
     Convention,
     Projection,
     common,
+    locked,
     manifest_fields,
     merge_hooks,
     plugin_from,
@@ -73,7 +74,7 @@ class Claude:
         plugin_root = metadata.get("pluginRoot")
         entries = array(raw.get("plugins"), CATALOG + ".plugins")
         extras = without(raw, {"name", "owner", "plugins"})
-        return Marketplace(
+        market = Marketplace(
             origin=CLAUDE.name,
             name=identity(raw.get("name"), CATALOG + ".name"),
             owner=None if raw.get("owner") is None else person(raw.get("owner"), "owner"),
@@ -90,6 +91,7 @@ class Claude:
                 )
             ),
         )
+        return locked(root, CLAUDE, market)
 
     def _plugin(self, root: Path, entry: JsonObject, plugin_root: str | None) -> Plugin:
         name = identity(entry.get("name"), "plugin entry name")
@@ -175,7 +177,7 @@ class Claude:
                 entries.append(entry)
         catalog["plugins"] = entries
         build.json(CATALOG, catalog)
-        return build.done()
+        return build.done(market)
 
     def _project_plugin(
         self, build: Builder, market: Marketplace, plugin: Plugin, root: Path
@@ -207,6 +209,7 @@ class Claude:
         registration = self._registration(build, plugin, files)
         for key, file in files.items():
             build.add(prefix + key, file)
+        build.place(plugin, prefix.rstrip("/"))
 
         if CLAUDE.name in plugin.extensions and _manifestless(plugin):
             entry.update(registration)

@@ -1,0 +1,34 @@
+/// The projection lock, schema version 1: per-file digests of every projected local plugin.
+///
+/// A projection writes it beside the host catalog. Ingest verifies a tree against
+/// it and rejects any difference with LOCK_MISMATCH.
+@ModuleInfo { minPklVersion = "0.32.0" }
+module exchainge.Lock
+
+import "Ir.pkl"
+
+typealias Digest = String(matches(Regex("sha256:[0-9a-f]{64}")))
+
+class LockedPlugin {
+  name: Ir.Identity
+  /// The plugin directory, relative to the projection root.
+  path: Ir.RelativePath
+  /// Every regular file below `path`, keyed by its path relative to `path`.
+  files: Mapping<Ir.RelativePath, Digest>
+  /// The sorted subset of `files` that has an executable bit.
+  executables: Listing<Ir.RelativePath>(
+    isDistinct
+      && toList() == toList().sort()
+      && toList().every((p) -> files.containsKey(p))
+  )
+}
+
+class Lock {
+  type: "EXCHAINGE_LOCK"
+  schemaVersion: Int(this == 1)
+  /// The host whose layout the locked tree follows.
+  host: Ir.Identity
+  marketplace: Ir.Identity
+  provenance: Ir.Provenance(sourceDigest != null || generatedAt != null)?
+  plugins: Listing<LockedPlugin>(isDistinctBy((p) -> p.name) && isDistinctBy((p) -> p.path))
+}

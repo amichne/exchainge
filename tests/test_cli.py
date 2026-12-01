@@ -190,6 +190,43 @@ def test_missing_component_files_are_rejected_without_output(tmp_path: Path) -> 
     assert not list(tmp_path.glob(".exchainge-*"))
 
 
+def test_verify_accepts_a_fresh_projection_and_rejects_an_edit(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    converted = run(
+        "convert",
+        "--from",
+        "claude",
+        "--to",
+        "codex",
+        "--source",
+        CLAUDE_INPUT,
+        "--out",
+        out,
+        cwd=tmp_path,
+    )
+    assert converted.returncode == 0, converted.stderr
+
+    verified = run("verify", "--from", "codex", "--source", out, cwd=tmp_path)
+    assert verified.returncode == 0, verified.stderr
+    assert json.loads(verified.stdout) == {
+        "type": "VERIFIED",
+        "host": "codex",
+        "marketplace": "example-tools",
+        "plugins": 1,
+    }
+
+    skill = out / ".agents/plugins/review-kit/skills/review/SKILL.md"
+    _ = skill.write_text(skill.read_text() + "edited\n")
+    assert rejection(run("verify", "--from", "codex", "--source", out, cwd=tmp_path)) == (
+        "LOCK_MISMATCH"
+    )
+
+
+def test_verify_requires_a_lock(tmp_path: Path) -> None:
+    result = run("verify", "--from", "claude", "--source", CLAUDE_INPUT, cwd=tmp_path)
+    assert rejection(result) == "MISSING_LOCK"
+
+
 def test_invalid_catalog_json_is_rejected(tmp_path: Path) -> None:
     catalog = tmp_path / ".claude-plugin/marketplace.json"
     catalog.parent.mkdir()

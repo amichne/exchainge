@@ -16,6 +16,7 @@ from exchainge.hosts.base import (
     Convention,
     Projection,
     common,
+    locked,
     manifest_fields,
     plugin_from,
     redundant_fields,
@@ -65,7 +66,7 @@ class Codex:
     def ingest(self, root: Path) -> Marketplace:
         raw = obj(load(read_required(root, CATALOG), CATALOG), CATALOG)
         extras = without(raw, {"name", "plugins"})
-        return Marketplace(
+        market = Marketplace(
             origin=CODEX.name,
             name=identity(raw.get("name"), CATALOG + ".name"),
             extensions={"codex": {"marketplace": extras}} if extras else {},
@@ -76,6 +77,7 @@ class Codex:
                 )
             ),
         )
+        return locked(root, CODEX, market)
 
     def _plugin(self, root: Path, entry: JsonObject) -> Plugin:
         name = identity(entry.get("name"), "plugin entry name")
@@ -140,7 +142,7 @@ class Codex:
                 entries.append(entry)
         catalog["plugins"] = entries
         build.json(CATALOG, catalog)
-        return build.done()
+        return build.done(market)
 
     def _project_plugin(
         self, build: Builder, market: Marketplace, plugin: Plugin, root: Path
@@ -174,6 +176,7 @@ class Codex:
         files = build.payload(market, plugin, root)
         for key, file in files.items():
             build.add(root_path + "/" + key, file)
+        build.place(plugin, root_path)
         manifest = manifest_fields(plugin)
         manifest.update(self._registration(build, plugin))
         manifest_extras = section(plugin.extensions, "codex", "manifest")

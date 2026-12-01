@@ -1,0 +1,11 @@
+{
+  "type": "EXCHAINGE_MARKETPLACE",
+  "schemaVersion": 1,
+  "origin": "codex",
+  "name": "invalid",
+  "provenance": {
+    "sourceDigest": "e97fac59d8f24b640b27625239fef3fa18613aba",
+    "commit": "e97fac59d8f24b640b27625239fef3fa18613aba"
+  },
+  "plugins": []
+}

@@ -87,12 +87,21 @@ class Plugin:
 
 
 @dataclass(frozen=True, slots=True)
+class Provenance:
+    """Where the marketplace came from, as stated by its producer; exchainge never invents it."""
+
+    source_digest: str | None = None
+    generated_at: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class Marketplace:
     origin: str
     name: str
     plugins: tuple[Plugin, ...]
     owner: Person | None = None
     description: str | None = None
+    provenance: Provenance | None = None
     extensions: JsonObject = field(default_factory=dict[str, Json])
 
 
@@ -114,6 +123,25 @@ def person_json(value: Person) -> JsonObject:
     return result
 
 
+def provenance(value: Json, where: str) -> Provenance:
+    raw = exact(obj(value, where), {"sourceDigest", "generatedAt"}, where)
+    result = Provenance(
+        optional_text(raw, "sourceDigest", where), optional_text(raw, "generatedAt", where)
+    )
+    if result == Provenance():
+        raise Rejected("INVALID_SHAPE", f"{where} must state at least one value")
+    return result
+
+
+def provenance_json(value: Provenance) -> JsonObject:
+    result: JsonObject = {}
+    if value.source_digest is not None:
+        result["sourceDigest"] = value.source_digest
+    if value.generated_at is not None:
+        result["generatedAt"] = value.generated_at
+    return result
+
+
 def _optional(result: JsonObject, key: str, value: Json) -> None:
     if value is not None and value not in ([], {}):
         result[key] = value
@@ -128,6 +156,11 @@ def encode(market: Marketplace) -> JsonObject:
     }
     _optional(result, "owner", None if market.owner is None else person_json(market.owner))
     _optional(result, "description", market.description)
+    _optional(
+        result,
+        "provenance",
+        None if market.provenance is None else provenance_json(market.provenance),
+    )
     _optional(result, "extensions", market.extensions)
     result["plugins"] = [_plugin_json(p) for p in market.plugins]
     return result
@@ -167,6 +200,7 @@ def decode(value: Json) -> Marketplace:
             "name",
             "owner",
             "description",
+            "provenance",
             "extensions",
             "plugins",
         },
@@ -183,6 +217,11 @@ def decode(value: Json) -> Marketplace:
         plugins=unique(plugins),
         owner=None if raw.get("owner") is None else person(raw.get("owner"), "ir.owner"),
         description=optional_text(raw, "description", where),
+        provenance=(
+            None
+            if raw.get("provenance") is None
+            else provenance(raw.get("provenance"), "ir.provenance")
+        ),
         extensions=obj(raw.get("extensions", {}), "ir.extensions"),
     )
 

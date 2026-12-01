@@ -65,6 +65,14 @@ class Plugin {
   extensions: Dynamic
 }
 
+/// Producer-stated origin of the marketplace. Exchainge carries it and never invents it.
+class Provenance {
+  /// A digest of the producer's source tree, in the producer's own format.
+  sourceDigest: NonEmpty?
+  /// A producer timestamp, such as the source commit time.
+  generatedAt: NonEmpty?
+}
+
 class Marketplace {
   type: "EXCHAINGE_MARKETPLACE"
   schemaVersion: Int(this == 1)
@@ -73,6 +81,7 @@ class Marketplace {
   name: Identity
   owner: Person?
   description: NonEmpty?
+  provenance: Provenance(sourceDigest != null || generatedAt != null)?
   extensions: Dynamic
   plugins: Listing<Plugin>(isDistinctBy((p) -> p.name))
 }

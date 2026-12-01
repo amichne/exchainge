@@ -66,12 +66,16 @@ function marketplace(raw: Dynamic): Ir.Marketplace = (
       "name",
       "owner",
       "description",
+      "provenance",
       "extensions",
       "plugins",
     ),
   ).toTyped(Ir.Marketplace)
 ) {
   owner = if (raw.getPropertyOrNull("owner") == null) null else person(raw.owner)
+  provenance =
+    if (raw.getPropertyOrNull("provenance") == null) null
+    else checked(raw.provenance, List("sourceDigest", "generatedAt")).toTyped(Ir.Provenance)
   extensions = raw.getPropertyOrNull("extensions") ?? new Dynamic {}
   plugins = new Listing<Ir.Plugin> { for (p in raw.plugins) { plugin(p) } }
 }
