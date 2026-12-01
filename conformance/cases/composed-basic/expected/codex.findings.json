@@ -43,6 +43,12 @@
   },
   {
     "plugin": "craft",
+    "code": "DROPPED",
+    "subject": "pi.entrypoint.runtime",
+    "detail": "No codex field holds this pi value"
+  },
+  {
+    "plugin": "craft",
     "code": "REFERENCE_ONLY",
     "subject": "agents/critic.md",
     "detail": "Codex plugins do not register AGENT components"
@@ -70,5 +76,29 @@
     "code": "DERIVED",
     "subject": "manifest.interface",
     "detail": "From shared metadata"
+  },
+  {
+    "plugin": "notes",
+    "code": "DERIVED",
+    "subject": "entry.category",
+    "detail": "Productivity"
+  },
+  {
+    "plugin": "notes",
+    "code": "DERIVED",
+    "subject": "entry.policy",
+    "detail": "Codex default policy"
+  },
+  {
+    "plugin": "notes",
+    "code": "DERIVED",
+    "subject": "manifest.interface",
+    "detail": "From shared metadata"
+  },
+  {
+    "plugin": "notes",
+    "code": "REFERENCE_ONLY",
+    "subject": "instructions/style.md",
+    "detail": "Codex plugins do not register INSTRUCTION components"
   }
 ]

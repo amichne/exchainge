@@ -1,0 +1,18 @@
+{
+  "name": "pairing-pi",
+  "version": "0.3.0",
+  "description": "Pair-programming helpers.",
+  "type": "module",
+  "keywords": [
+    "pi-package"
+  ],
+  "pi": {
+    "skills": [
+      "./pair/skills/handoff"
+    ],
+    "prompts": [
+      "./pair/prompts/pairing-navigator.md"
+    ],
+    "extensions": []
+  }
+}

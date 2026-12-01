@@ -1,0 +1,13 @@
+{
+  "name": "workshop",
+  "plugins": [
+    {
+      "name": "craft",
+      "path": "craft"
+    },
+    {
+      "name": "craft-lite",
+      "path": "craft-lite"
+    }
+  ]
+}

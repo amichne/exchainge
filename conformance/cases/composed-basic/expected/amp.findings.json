@@ -25,6 +25,12 @@
   },
   {
     "plugin": "craft",
+    "code": "DROPPED",
+    "subject": "pi.entrypoint.runtime",
+    "detail": "No amp field holds this pi value"
+  },
+  {
+    "plugin": "craft",
     "code": "REFERENCE_ONLY",
     "subject": "agents/critic.md",
     "detail": "Amp bundles do not register AGENT components"

@@ -1,0 +1,68 @@
+[
+  {
+    "plugin": "",
+    "code": "DROPPED",
+    "subject": "copilot.marketplace.metadata",
+    "detail": "No pi field holds this copilot value"
+  },
+  {
+    "plugin": "",
+    "code": "DROPPED",
+    "subject": "owner",
+    "detail": "Pi catalogs have no such field"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "copilot.entry.category",
+    "detail": "No pi field holds this copilot value"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "copilot.entry.strict",
+    "detail": "No pi field holds this copilot value"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "copilot.entry.tags",
+    "detail": "No pi field holds this copilot value"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "copilot.manifest.category",
+    "detail": "No pi field holds this copilot value"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "copilot.manifest.tags",
+    "detail": "No pi field holds this copilot value"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "hooks.json:sessionStart[0].powershell",
+    "detail": "No hook field in the target format holds this value"
+  },
+  {
+    "plugin": "pair",
+    "code": "REFERENCE_ONLY",
+    "subject": "hooks.json",
+    "detail": "Pi registers hooks only through a runtime named in extensions.pi.entrypoint"
+  },
+  {
+    "plugin": "pair",
+    "code": "REWRITTEN",
+    "subject": "hooks.json",
+    "detail": "Translated copilot hooks to the claude format"
+  },
+  {
+    "plugin": "pair",
+    "code": "REWRITTEN",
+    "subject": "prompts/pairing-navigator.md",
+    "detail": "Converted agents/navigator.agent.md to a Pi prompt that keeps only its description"
+  }
+]

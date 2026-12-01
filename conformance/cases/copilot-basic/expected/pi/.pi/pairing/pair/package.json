@@ -1,0 +1,24 @@
+{
+  "name": "pairing-pi-pair",
+  "version": "0.3.0",
+  "description": "Hand work between a driver and a navigator.",
+  "type": "module",
+  "keywords": [
+    "pi-package",
+    "pairing",
+    "handoff"
+  ],
+  "author": {
+    "name": "Pairing Maintainers"
+  },
+  "license": "MIT",
+  "pi": {
+    "skills": [
+      "./skills/handoff"
+    ],
+    "prompts": [
+      "./prompts/pairing-navigator.md"
+    ],
+    "extensions": []
+  }
+}

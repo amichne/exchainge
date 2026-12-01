@@ -14,6 +14,7 @@
       "files": {
         ".claude-plugin/plugin.json": "sha256:ca7a25f4abe32c6c62f0c3181e3c044aea6947797fd48a3285966b77ca435809",
         "agents/critic.md": "sha256:bd506c3c71f09a4b143e0e6fc05b5c3bd554fdef90493ed59383adc3e95f63d5",
+        "hooks/pi-adapter.ts": "sha256:c670a53d57832d8a318e287699685880359f1233d58ad29a989ab5483cc9cbaf",
         "hooks/scope.hooks.json": "sha256:ecad06b6172f9fd4541fdee7d451d4e4c14fbbbe720db71ff1bc7ced2777302f",
         "hooks/scope.py": "sha256:d580bbb3d498c925f86299126102632284fe753cc97948f4af12fc6f99f9891c",
         "instructions/style.md": "sha256:07786a12a843fd82314fa16af03c9b00517a31c2763a3f1018e982a6be8857f3",
@@ -26,10 +27,23 @@
       ],
       "sources": {
         "agents/critic.md": "source/agents/critic.md",
+        "hooks/pi-adapter.ts": "source/hooks/pi/adapter.ts",
         "hooks/scope.hooks.json": "source/hooks/scope.hooks.json",
         "hooks/scope.py": "source/hooks/scope.py",
         "instructions/style.md": "source/instructions/style.md",
         "skills/plan": "source/skills/plan"
+      }
+    },
+    {
+      "name": "notes",
+      "path": "plugins/notes",
+      "files": {
+        ".claude-plugin/plugin.json": "sha256:812935863642bc09b7f8f7de4a14ca22402a48f6faab3d3b9b4ebe9b8cbc03c5",
+        "instructions/style.md": "sha256:07786a12a843fd82314fa16af03c9b00517a31c2763a3f1018e982a6be8857f3"
+      },
+      "executables": [],
+      "sources": {
+        "instructions/style.md": "source/instructions/style.md"
       }
     },
     {

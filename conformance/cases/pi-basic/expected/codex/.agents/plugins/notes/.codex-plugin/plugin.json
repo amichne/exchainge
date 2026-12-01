@@ -1,0 +1,14 @@
+{
+  "name": "notes",
+  "version": "2.0.0",
+  "description": "Keep plans short.",
+  "interface": {
+    "displayName": "Notes",
+    "shortDescription": "Keep plans short.",
+    "longDescription": "Keep plans short.",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive"
+    ]
+  }
+}

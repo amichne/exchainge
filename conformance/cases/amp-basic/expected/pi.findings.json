@@ -1,0 +1,8 @@
+[
+  {
+    "plugin": "craft",
+    "code": "DROPPED",
+    "subject": "amp.entrypoint.skillResultGuidance",
+    "detail": "No pi field holds this amp value"
+  }
+]

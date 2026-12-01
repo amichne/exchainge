@@ -6,6 +6,10 @@
       "path": "craft"
     },
     {
+      "name": "notes",
+      "path": "notes"
+    },
+    {
       "name": "craft-lite",
       "path": "craft-lite"
     }

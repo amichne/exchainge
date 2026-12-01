@@ -1,0 +1,37 @@
+{
+  "name": "workshop",
+  "owner": {
+    "name": "workshop"
+  },
+  "metadata": {
+    "description": "Plugins composed from shared primitives.",
+    "pluginRoot": ".github/plugin"
+  },
+  "plugins": [
+    {
+      "name": "craft",
+      "source": "craft",
+      "version": "2.0.0",
+      "description": "Plan, critique, and scope a change.",
+      "author": {
+        "name": "Workshop Maintainers"
+      },
+      "keywords": [
+        "planning",
+        "review"
+      ]
+    },
+    {
+      "name": "notes",
+      "source": "notes",
+      "version": "2.0.0",
+      "description": "Keep plans short."
+    },
+    {
+      "name": "craft-lite",
+      "source": "craft-lite",
+      "version": "2.0.0",
+      "description": "Plan a change."
+    }
+  ]
+}

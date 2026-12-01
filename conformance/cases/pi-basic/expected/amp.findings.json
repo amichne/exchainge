@@ -1,0 +1,38 @@
+[
+  {
+    "plugin": "",
+    "code": "DROPPED",
+    "subject": "description",
+    "detail": "Amp catalogs have no such field"
+  },
+  {
+    "plugin": "craft",
+    "code": "DROPPED",
+    "subject": "author",
+    "detail": "Amp bundles have no such field"
+  },
+  {
+    "plugin": "craft",
+    "code": "DROPPED",
+    "subject": "keywords",
+    "detail": "Amp bundles have no such field"
+  },
+  {
+    "plugin": "craft",
+    "code": "DROPPED",
+    "subject": "pi.entrypoint.runtime",
+    "detail": "No amp field holds this pi value"
+  },
+  {
+    "plugin": "craft",
+    "code": "REFERENCE_ONLY",
+    "subject": "hooks/scope.hooks.json",
+    "detail": "Amp bundles do not register HOOKS components"
+  },
+  {
+    "plugin": "craft",
+    "code": "REFERENCE_ONLY",
+    "subject": "prompts/workshop-critic.md",
+    "detail": "Amp bundles do not register COMMAND components"
+  }
+]

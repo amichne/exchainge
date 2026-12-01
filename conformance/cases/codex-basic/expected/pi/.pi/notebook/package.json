@@ -1,0 +1,16 @@
+{
+  "name": "notebook-pi",
+  "version": "0.3.0",
+  "description": "",
+  "type": "module",
+  "keywords": [
+    "pi-package"
+  ],
+  "pi": {
+    "skills": [
+      "./notes/skills/take-notes"
+    ],
+    "prompts": [],
+    "extensions": []
+  }
+}

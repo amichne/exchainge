@@ -13,6 +13,12 @@
   },
   {
     "plugin": "craft",
+    "code": "DROPPED",
+    "subject": "pi.entrypoint.runtime",
+    "detail": "No copilot field holds this pi value"
+  },
+  {
+    "plugin": "craft",
     "code": "REFERENCE_ONLY",
     "subject": "instructions/style.md",
     "detail": "Copilot plugins here do not register INSTRUCTION components"
@@ -28,5 +34,11 @@
     "code": "REWRITTEN",
     "subject": "hooks.json",
     "detail": "Translated 1 hook file(s) to Copilot's single hooks document"
+  },
+  {
+    "plugin": "notes",
+    "code": "REFERENCE_ONLY",
+    "subject": "instructions/style.md",
+    "detail": "Copilot plugins here do not register INSTRUCTION components"
   }
 ]

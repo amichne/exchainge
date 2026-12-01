@@ -1,0 +1,9 @@
+{
+  "name": "notebook",
+  "plugins": [
+    {
+      "name": "notes",
+      "path": "notes"
+    }
+  ]
+}

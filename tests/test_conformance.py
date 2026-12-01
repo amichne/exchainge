@@ -80,7 +80,7 @@ def test_projecting_to_the_origin_host_round_trips(case: Path, tmp_path: Path) -
     assert projection.findings == ()
     assert ir.encode(host.ingest(tmp_path / "out")) == ir.encode(ingested)
     source, output = tree(case / "input"), tree(tmp_path / "out")
-    assert output.keys() == source.keys() | {host.convention.lock}
+    assert output.keys() == source.keys() | {host.convention.lock_path(ingested.name)}
     for path, (data, executable) in source.items():
         assert output[path][1] == executable, path
         if path.endswith(".json"):
@@ -96,7 +96,7 @@ def test_reprojecting_a_locked_projection_is_byte_identical(
     first = HOSTS[target].project(market(case), case / "input")
     publish(first.files, tmp_path / "first")
     again = HOSTS[target].project(HOSTS[target].ingest(tmp_path / "first"), tmp_path / "first")
-    lock = HOSTS[target].convention.lock
+    lock = HOSTS[target].convention.lock_path(market(case).name)
 
     assert {k: v for k, v in again.files.items() if k != lock} == {
         k: v for k, v in first.files.items() if k != lock

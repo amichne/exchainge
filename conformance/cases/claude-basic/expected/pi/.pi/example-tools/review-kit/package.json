@@ -1,0 +1,26 @@
+{
+  "name": "example-tools-pi-review-kit",
+  "version": "1.2.0",
+  "description": "Review a change with a checklist, a reviewer agent, and a session hook.",
+  "type": "module",
+  "keywords": [
+    "pi-package",
+    "review",
+    "checklist"
+  ],
+  "author": {
+    "name": "Example Maintainers"
+  },
+  "homepage": "https://example.com/review-kit",
+  "license": "MIT",
+  "pi": {
+    "skills": [
+      "./skills/review"
+    ],
+    "prompts": [
+      "./commands/review.md",
+      "./prompts/example-tools-reviewer.md"
+    ],
+    "extensions": []
+  }
+}
