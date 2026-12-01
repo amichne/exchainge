@@ -230,10 +230,17 @@ Each slice is one pull request with its own fixtures.
    support `files`, the `INSTRUCTION` kind, and lock `sources`.
 4. **Amp and Pi hosts.** Done. Pi's hook runtime stays a Slopsentral file that the
    IR names.
-5. **Slopsentral adapter.** Make exchainge public. Slopsentral pins it by commit,
-   emits IR from its source graph, and runs `exchainge project` for every
-   harness. Diff against today's published trees until they match or each
-   difference is a reported finding. Then delete `tools/projection`.
+5. **Slopsentral adapter.**
+   - **Shadow: done** (amichne/slopsentral#184). Exchainge is public. Slopsentral
+     pins it by commit, emits IR from its source graph, and its CI compares
+     exchainge's projection of every harness with the native output against a
+     reviewed baseline. The only differences:
+     - the lock is renamed;
+     - Pi omits Slopsentral's empty root `AGENTS.md` and `native-inventory.json`;
+     - Pi hook files hold raw commands.
+   - **Cutover: pending approval.** Publish exchainge's trees and delete
+     `tools/projection`. This changes what Slopsentral delivers to users, so it
+     needs the owner's explicit go-ahead.
 6. **Git source mapping.** Map Claude `github` and `url` sources to their Codex
    equivalents where one exists.
 7. **Go port.** Generate structs from `Ir.pkl` with `pkl-gen-go`. Port `jsonvalue`,
