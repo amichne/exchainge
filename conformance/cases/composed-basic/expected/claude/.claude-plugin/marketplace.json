@@ -1,0 +1,21 @@
+{
+  "name": "workshop",
+  "owner": {
+    "name": "Workshop Maintainers"
+  },
+  "metadata": {
+    "description": "Plugins composed from shared primitives."
+  },
+  "plugins": [
+    {
+      "name": "craft",
+      "source": "./plugins/craft",
+      "description": "Plan, critique, and scope a change."
+    },
+    {
+      "name": "craft-lite",
+      "source": "./plugins/craft-lite",
+      "description": "Plan a change."
+    }
+  ]
+}

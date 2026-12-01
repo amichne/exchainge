@@ -1,0 +1,51 @@
+{
+  "type": "EXCHAINGE_LOCK",
+  "schemaVersion": 1,
+  "host": "codex",
+  "marketplace": "workshop",
+  "provenance": {
+    "sourceDigest": "3f786850e387550fdab836ed7e6dc881de23001b",
+    "generatedAt": "2026-11-30T12:00:00Z"
+  },
+  "plugins": [
+    {
+      "name": "craft",
+      "path": ".agents/plugins/craft",
+      "files": {
+        ".codex-plugin/plugin.json": "sha256:5d3e0f5436ee05b3916c46496c48cd9f699d57e144a08849f49e785c4dc1e352",
+        "agents/critic.md": "sha256:bd506c3c71f09a4b143e0e6fc05b5c3bd554fdef90493ed59383adc3e95f63d5",
+        "hooks/scope.hooks.json": "sha256:a0ca4e70324ad4c9042a829d592fce8a22e5e61319da4eaebe6bfeb0e2ce3882",
+        "hooks/scope.py": "sha256:d580bbb3d498c925f86299126102632284fe753cc97948f4af12fc6f99f9891c",
+        "instructions/style.md": "sha256:07786a12a843fd82314fa16af03c9b00517a31c2763a3f1018e982a6be8857f3",
+        "skills/plan/SKILL.md": "sha256:a7ace9b19e2a29e2db76da7d67de391aca305bcd5e31acb5d70e4c8a8dc5df07",
+        "skills/plan/scripts/plan.py": "sha256:7d1e56d4e0a93332d01b2cd47208ab827b40ad27dc7503e7561f389886471735"
+      },
+      "executables": [
+        "hooks/scope.py",
+        "skills/plan/scripts/plan.py"
+      ],
+      "sources": {
+        "agents/critic.md": "source/agents/critic.md",
+        "hooks/scope.hooks.json": "source/hooks/scope.hooks.json",
+        "hooks/scope.py": "source/hooks/scope.py",
+        "instructions/style.md": "source/instructions/style.md",
+        "skills/plan": "source/skills/plan"
+      }
+    },
+    {
+      "name": "craft-lite",
+      "path": ".agents/plugins/craft-lite",
+      "files": {
+        ".codex-plugin/plugin.json": "sha256:1073f1043927761159e4d30fd4fb0303e1945de89430c3b38d18939c41ebe2c0",
+        "skills/plan/SKILL.md": "sha256:a7ace9b19e2a29e2db76da7d67de391aca305bcd5e31acb5d70e4c8a8dc5df07",
+        "skills/plan/scripts/plan.py": "sha256:7d1e56d4e0a93332d01b2cd47208ab827b40ad27dc7503e7561f389886471735"
+      },
+      "executables": [
+        "skills/plan/scripts/plan.py"
+      ],
+      "sources": {
+        "skills/plan": "source/skills/plan"
+      }
+    }
+  ]
+}

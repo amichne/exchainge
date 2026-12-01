@@ -1,0 +1,21 @@
+{
+  "type": "EXCHAINGE_MARKETPLACE",
+  "schemaVersion": 1,
+  "origin": "codex",
+  "name": "invalid",
+  "plugins": [
+    {
+      "name": "solo",
+      "source": {
+        "type": "COMPOSED"
+      },
+      "components": [
+        {
+          "kind": "SKILL",
+          "name": "plan",
+          "path": "skills/plan"
+        }
+      ]
+    }
+  ]
+}

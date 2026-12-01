@@ -10,6 +10,11 @@ reports every value the target cannot hold.
 | `codex` | `.agents/plugins/marketplace.json` | `.agents/plugins/<name>/.codex-plugin/plugin.json` |
 | `copilot` | `.github/plugin/marketplace.json` | `.github/plugin/<name>/plugin.json` |
 
+An IR plugin is either a directory (`LOCAL`), a host-native remote spec (`REMOTE`),
+or `COMPOSED` from files anywhere under the marketplace root. A composed plugin
+lets a producer reference shared primitives without first building a plugin
+directory. See [`conformance/cases/composed-basic`](conformance/cases/composed-basic).
+
 ## Use
 
 The command needs [uv](https://docs.astral.sh/uv/) and no other runtime

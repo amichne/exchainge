@@ -199,7 +199,11 @@ class Copilot:
         hooks = self._hooks(build, market, plugin, files)
         if hooks is not None:
             result["hooks"] = hooks
-        for component in (*plugin.of(Kind.COMMAND), *plugin.of(Kind.MCP)):
+        for component in (
+            *plugin.of(Kind.COMMAND),
+            *plugin.of(Kind.MCP),
+            *plugin.of(Kind.INSTRUCTION),
+        ):
             build.note(
                 plugin.name,
                 Code.REFERENCE_ONLY,

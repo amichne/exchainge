@@ -15,6 +15,9 @@ class LockedPlugin {
   path: Ir.RelativePath
   /// Every regular file below `path`, keyed by its path relative to `path`.
   files: Mapping<Ir.RelativePath, Digest>
+  /// For a composed plugin, the marketplace-relative source of each placed path.
+  /// It records where bytes came from; verification checks only `files`.
+  sources: Mapping<Ir.RelativePath, Ir.RelativePath>
   /// The sorted subset of `files` that has an executable bit.
   executables: Listing<Ir.RelativePath>(
     isDistinct

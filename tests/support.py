@@ -8,7 +8,12 @@ import subprocess
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from exchainge import ir
+from exchainge.hosts import HOSTS
+from exchainge.jsonvalue import load
+
 if TYPE_CHECKING:
+    from exchainge.ir import Marketplace
     from exchainge.jsonvalue import Json
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -18,8 +23,25 @@ EXECUTABLE = 0o111
 
 
 def case_spec(case: Path) -> tuple[str, list[str]]:
+    """The origin to ingest and the targets to project; IR cases report their IR origin."""
     spec = json.loads((case / "case.json").read_bytes())
+    if "ir" in spec:
+        return json.loads((case / spec["ir"]).read_bytes())["origin"], spec["targets"]
     return spec["origin"], spec["targets"]
+
+
+def ir_document(case: Path) -> Path | None:
+    """The IR file a case projects directly, instead of ingesting its input tree."""
+    name = json.loads((case / "case.json").read_bytes()).get("ir")
+    return case / name if isinstance(name, str) else None
+
+
+def market(case: Path) -> Marketplace:
+    document = ir_document(case)
+    if document is not None:
+        return ir.decode(load(document.read_bytes(), document.name))
+    origin, _ = case_spec(case)
+    return HOSTS[origin].ingest(case / "input")
 
 
 def rejection(case: Path) -> str | None:
@@ -29,6 +51,8 @@ def rejection(case: Path) -> str | None:
 
 
 CASES = [case for case in ALL_CASES if rejection(case) is None]
+INGEST_CASES = [case for case in CASES if ir_document(case) is None]
+IR_CASES = [case for case in CASES if ir_document(case) is not None]
 REJECTED_CASES = [case for case in ALL_CASES if rejection(case) is not None]
 
 

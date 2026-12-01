@@ -1,0 +1,15 @@
+{
+  "name": "craft",
+  "version": "2.0.0",
+  "description": "Plan, critique, and scope a change.",
+  "author": {
+    "name": "Workshop Maintainers"
+  },
+  "keywords": [
+    "planning",
+    "review"
+  ],
+  "skills": "./skills",
+  "agents": "./agents",
+  "hooks": "./hooks.json"
+}

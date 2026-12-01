@@ -20,7 +20,7 @@ typealias RelativePath =
 
 typealias NonEmpty = String(!isEmpty)
 
-typealias Kind = "SKILL" | "AGENT" | "COMMAND" | "HOOKS" | "MCP"
+typealias Kind = "SKILL" | "AGENT" | "COMMAND" | "HOOKS" | "MCP" | "INSTRUCTION"
 
 class Person {
   name: NonEmpty
@@ -41,13 +41,26 @@ class RemoteSource {
   spec: Dynamic
 }
 
-typealias Source = LocalSource | RemoteSource
+/// A plugin with no directory of its own. Each component and file names its source.
+class ComposedSource {
+  type: "COMPOSED"
+}
+
+typealias Source = LocalSource | RemoteSource | ComposedSource
 
 /// A registered unit inside a plugin directory.
 class Component {
   kind: Kind
   name: NonEmpty
   path: RelativePath
+  /// For a COMPOSED plugin, the marketplace-relative file or directory copied to `path`.
+  source: RelativePath?
+}
+
+/// A support file or directory copied into a COMPOSED plugin without registration.
+class FileRef {
+  path: RelativePath
+  source: RelativePath
 }
 
 class Plugin {
@@ -60,7 +73,12 @@ class Plugin {
   repository: NonEmpty?
   license: NonEmpty?
   keywords: Listing<NonEmpty>
-  components: Listing<Component>
+  /// A COMPOSED plugin's components all name a source; any other plugin's never do.
+  components: Listing<Component>(
+    if (source is ComposedSource) toList().every((c) -> c.source != null)
+    else toList().every((c) -> c.source == null)
+  )
+  files: Listing<FileRef>(isEmpty || source is ComposedSource)
   /// Host-owned values keyed by host, then by section, kept for lossless return.
   extensions: Dynamic
 }

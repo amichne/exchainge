@@ -243,15 +243,34 @@ class Claude:
             raise Rejected("INVALID_SHAPE", f"{plugin.name}: Claude accepts one MCP file")
         if mcp and mcp[0].path != DEFAULT_MCP:
             registration["mcpServers"] = "./" + mcp[0].path
-        for skill in plugin.of(Kind.SKILL):
-            if skill.path != "skills/" + skill.name:
-                build.note(
-                    plugin.name,
-                    Code.REFERENCE_ONLY,
-                    skill.path,
-                    "Claude discovers skills only under skills/<name>",
-                )
+        _unregistered(build, plugin)
         return registration
+
+
+def _unregistered(build: Builder, plugin: Plugin) -> None:
+    """Report components outside Claude's default discovery locations."""
+    for component in plugin.components:
+        if component.kind is Kind.INSTRUCTION:
+            reason = "Claude plugins do not register INSTRUCTION components"
+        elif not _discovered(component):
+            reason = f"Claude does not discover a {component.kind.value} at this path"
+        else:
+            continue
+        build.note(plugin.name, Code.REFERENCE_ONLY, component.path, reason)
+
+
+def _discovered(component: Component) -> bool:
+    """Whether Claude's default layout finds this skill, agent, or command where it sits."""
+    path = component.path
+    match component.kind:
+        case Kind.SKILL:
+            return path == "skills/" + component.name
+        case Kind.AGENT:
+            return path.startswith("agents/") and path.count("/") == 1 and path.endswith(".md")
+        case Kind.COMMAND:
+            return path.startswith("commands/") and path.endswith(".md")
+        case _:
+            return True
 
 
 def _manifestless(plugin: Plugin) -> bool:

@@ -1,0 +1,17 @@
+{
+  "name": "craft-lite",
+  "version": "2.0.0",
+  "description": "Plan a change.",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Craft Lite",
+    "shortDescription": "Plan a change.",
+    "longDescription": "Plan a change.",
+    "developerName": "Workshop Maintainers",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ]
+  }
+}

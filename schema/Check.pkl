@@ -21,11 +21,15 @@ function source(raw: Dynamic): Ir.Source =
     checked(raw, List("type", "path")).toTyped(Ir.LocalSource)
   else if (raw.getPropertyOrNull("type") == "REMOTE")
     checked(raw, List("type", "host", "spec")).toTyped(Ir.RemoteSource)
+  else if (raw.getPropertyOrNull("type") == "COMPOSED")
+    checked(raw, List("type")).toTyped(Ir.ComposedSource)
   else
-    throw("IR source type must be LOCAL or REMOTE")
+    throw("IR source type must be LOCAL, REMOTE, or COMPOSED")
 
 function component(raw: Dynamic): Ir.Component =
-  checked(raw, List("kind", "name", "path")).toTyped(Ir.Component)
+  checked(raw, List("kind", "name", "path", "source")).toTyped(Ir.Component)
+
+function file(raw: Dynamic): Ir.FileRef = checked(raw, List("path", "source")).toTyped(Ir.FileRef)
 
 function plugin(raw: Dynamic): Ir.Plugin = (
   checked(
@@ -41,6 +45,7 @@ function plugin(raw: Dynamic): Ir.Plugin = (
       "license",
       "keywords",
       "components",
+      "files",
       "extensions",
     ),
   ).toTyped(Ir.Plugin)
@@ -52,6 +57,9 @@ function plugin(raw: Dynamic): Ir.Plugin = (
   }
   components = new Listing<Ir.Component> {
     for (c in raw.getPropertyOrNull("components") ?? new Listing {}) { component(c) }
+  }
+  files = new Listing<Ir.FileRef> {
+    for (f in raw.getPropertyOrNull("files") ?? new Listing {}) { file(f) }
   }
   extensions = raw.getPropertyOrNull("extensions") ?? new Dynamic {}
 }

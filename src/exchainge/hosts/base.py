@@ -11,6 +11,7 @@ from exchainge.findings import Code, Finding
 from exchainge.hookformat import Format
 from exchainge.ir import (
     Component,
+    ComposedSource,
     Kind,
     LocalSource,
     Marketplace,
@@ -21,7 +22,7 @@ from exchainge.ir import (
     person_json,
 )
 from exchainge.jsonvalue import Json, JsonObject, Rejected, array, dumps, exact, load, obj
-from exchainge.paths import File, read_tree
+from exchainge.paths import File, read_entry, read_tree
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -112,9 +113,12 @@ class Builder:
 
     def payload(self, market: Marketplace, plugin: Plugin, root: Path) -> dict[str, File]:
         """Return the plugin's files with origin-owned manifests removed and roots translated."""
-        if not isinstance(plugin.source, LocalSource):
-            raise Rejected("INVALID_SHAPE", "Only local plugins have a payload")
-        tree = read_tree(root, plugin.source.path)
+        if isinstance(plugin.source, LocalSource):
+            tree = read_tree(root, plugin.source.path)
+        elif isinstance(plugin.source, ComposedSource):
+            tree = _compose(plugin, root)
+        else:
+            raise Rejected("INVALID_SHAPE", "A remote plugin has no payload")
         for component in plugin.components:
             prefix = component.path + "/"
             if component.path not in tree and not any(key.startswith(prefix) for key in tree):
@@ -192,6 +196,21 @@ class Builder:
                             f"{host}.{section}.{key}",
                             f"No {self.target.name} field holds this {host} value",
                         )
+
+
+def _compose(plugin: Plugin, root: Path) -> dict[str, File]:
+    """Assemble a composed plugin's tree; identical bytes may arrive from two sources."""
+    tree: dict[str, File] = {}
+    placements = [(c.path, c.source) for c in plugin.components]
+    placements += [(f.path, f.source) for f in plugin.files]
+    for path, source in placements:
+        if source is None:
+            raise Rejected("INVALID_SHAPE", f"{plugin.name}: {path} names no source")
+        for key, file in read_entry(root, source).items():
+            target = path + "/" + key if key else path
+            if tree.setdefault(target, file) != file:
+                raise Rejected("OUTPUT_CONFLICT", f"{plugin.name}: two sources claim {target!r}")
+    return tree
 
 
 def locked(root: Path, convention: Convention, market: Marketplace) -> Marketplace:

@@ -1,0 +1,21 @@
+{
+  "type": "EXCHAINGE_MARKETPLACE",
+  "schemaVersion": 1,
+  "origin": "codex",
+  "name": "invalid",
+  "plugins": [
+    {
+      "name": "solo",
+      "source": {
+        "type": "LOCAL",
+        "path": "plugins/solo"
+      },
+      "files": [
+        {
+          "path": "hooks/run.py",
+          "source": "source/hooks/run.py"
+        }
+      ]
+    }
+  ]
+}

@@ -9,10 +9,16 @@ import "Ir.pkl"
 import "Lock.pkl"
 
 function plugin(raw: Dynamic): Lock.LockedPlugin = (
-  Check.checked(raw, List("name", "path", "files", "executables")).toTyped(Lock.LockedPlugin)
+  Check.checked(raw, List("name", "path", "files", "executables", "sources"))
+    .toTyped(Lock.LockedPlugin)
 ) {
   files = new Mapping<Ir.RelativePath, Lock.Digest> {
     for (key, value in raw.files.toMap()) { [key] = value }
+  }
+  sources = new Mapping<Ir.RelativePath, Ir.RelativePath> {
+    for (key, value in (raw.getPropertyOrNull("sources") ?? new Dynamic {}).toMap()) {
+      [key] = value
+    }
   }
   executables = new Listing<Ir.RelativePath> { for (p in raw.executables) { p } }
 }

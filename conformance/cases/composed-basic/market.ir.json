@@ -1,0 +1,76 @@
+{
+  "type": "EXCHAINGE_MARKETPLACE",
+  "schemaVersion": 1,
+  "origin": "codex",
+  "name": "workshop",
+  "owner": {
+    "name": "Workshop Maintainers"
+  },
+  "description": "Plugins composed from shared primitives.",
+  "provenance": {
+    "sourceDigest": "3f786850e387550fdab836ed7e6dc881de23001b",
+    "generatedAt": "2026-11-30T12:00:00Z"
+  },
+  "plugins": [
+    {
+      "name": "craft",
+      "source": {
+        "type": "COMPOSED"
+      },
+      "version": "2.0.0",
+      "description": "Plan, critique, and scope a change.",
+      "author": {
+        "name": "Workshop Maintainers"
+      },
+      "keywords": ["planning", "review"],
+      "components": [
+        {
+          "kind": "SKILL",
+          "name": "plan",
+          "path": "skills/plan",
+          "source": "source/skills/plan"
+        },
+        {
+          "kind": "AGENT",
+          "name": "critic",
+          "path": "agents/critic.md",
+          "source": "source/agents/critic.md"
+        },
+        {
+          "kind": "HOOKS",
+          "name": "scope",
+          "path": "hooks/scope.hooks.json",
+          "source": "source/hooks/scope.hooks.json"
+        },
+        {
+          "kind": "INSTRUCTION",
+          "name": "style",
+          "path": "instructions/style.md",
+          "source": "source/instructions/style.md"
+        }
+      ],
+      "files": [
+        {
+          "path": "hooks/scope.py",
+          "source": "source/hooks/scope.py"
+        }
+      ]
+    },
+    {
+      "name": "craft-lite",
+      "source": {
+        "type": "COMPOSED"
+      },
+      "version": "2.0.0",
+      "description": "Plan a change.",
+      "components": [
+        {
+          "kind": "SKILL",
+          "name": "plan",
+          "path": "skills/plan",
+          "source": "source/skills/plan"
+        }
+      ]
+    }
+  ]
+}

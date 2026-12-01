@@ -212,7 +212,11 @@ class Codex:
             raise Rejected("INVALID_SHAPE", f"{plugin.name}: Codex accepts one MCP file")
         if mcp:
             result["mcpServers"] = "./" + mcp[0].path
-        for component in (*plugin.of(Kind.AGENT), *plugin.of(Kind.COMMAND)):
+        for component in (
+            *plugin.of(Kind.AGENT),
+            *plugin.of(Kind.COMMAND),
+            *plugin.of(Kind.INSTRUCTION),
+        ):
             build.note(
                 plugin.name,
                 Code.REFERENCE_ONLY,
