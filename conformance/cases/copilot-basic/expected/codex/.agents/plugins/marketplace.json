@@ -1,0 +1,20 @@
+{
+  "name": "pairing",
+  "interface": {
+    "displayName": "Pairing"
+  },
+  "plugins": [
+    {
+      "name": "pair",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/pair"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

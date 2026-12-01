@@ -1,0 +1,16 @@
+{
+  "name": "pairing",
+  "owner": {
+    "name": "Pairing Maintainers"
+  },
+  "metadata": {
+    "description": "Pair-programming helpers."
+  },
+  "plugins": [
+    {
+      "name": "pair",
+      "source": "./plugins/pair",
+      "description": "Hand work between a driver and a navigator."
+    }
+  ]
+}

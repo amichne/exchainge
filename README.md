@@ -8,6 +8,7 @@ reports every value the target cannot hold.
 | --- | --- | --- |
 | `claude` | `.claude-plugin/marketplace.json` | `plugins/<name>/.claude-plugin/plugin.json` |
 | `codex` | `.agents/plugins/marketplace.json` | `.agents/plugins/<name>/.codex-plugin/plugin.json` |
+| `copilot` | `.github/plugin/marketplace.json` | `.github/plugin/<name>/plugin.json` |
 
 ## Use
 

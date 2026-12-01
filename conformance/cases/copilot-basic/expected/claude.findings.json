@@ -1,0 +1,56 @@
+[
+  {
+    "plugin": "",
+    "code": "DROPPED",
+    "subject": "copilot.marketplace.metadata",
+    "detail": "No claude field holds this copilot value"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "copilot.entry.category",
+    "detail": "No claude field holds this copilot value"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "copilot.entry.strict",
+    "detail": "No claude field holds this copilot value"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "copilot.entry.tags",
+    "detail": "No claude field holds this copilot value"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "copilot.manifest.category",
+    "detail": "No claude field holds this copilot value"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "copilot.manifest.tags",
+    "detail": "No claude field holds this copilot value"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "hooks.json:sessionStart[0].powershell",
+    "detail": "No hook field in the target format holds this value"
+  },
+  {
+    "plugin": "pair",
+    "code": "REWRITTEN",
+    "subject": "hooks.json",
+    "detail": "${PLUGIN_ROOT} -> ${CLAUDE_PLUGIN_ROOT}; target expansion is unverified"
+  },
+  {
+    "plugin": "pair",
+    "code": "REWRITTEN",
+    "subject": "hooks.json",
+    "detail": "Translated copilot hooks to the claude format"
+  }
+]

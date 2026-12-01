@@ -1,0 +1,22 @@
+{
+  "type": "EXCHAINGE_LOCK",
+  "schemaVersion": 1,
+  "host": "copilot",
+  "marketplace": "notebook",
+  "plugins": [
+    {
+      "name": "notes",
+      "path": ".github/plugin/notes",
+      "files": {
+        "hooks.json": "sha256:57e8fa6aed67c1eb531e70c6a31c4cc53007f12d497a8e65cae60e0834390626",
+        "hooks/session.hooks.json": "sha256:74b9bbf2340f032fb1f654a57075514d96e8612a775f8be643905a906dfe1192",
+        "hooks/start.sh": "sha256:d5789a69441be374178f196334d23afda1098d65eb4270c0981f2fd82f300d81",
+        "plugin.json": "sha256:19e5e7d199eea0744075719455ebf248d1dfc69b6aea918d99dc6bb65e9b539e",
+        "skills/take-notes/SKILL.md": "sha256:7f6ff018816ca80ebf45fad1ad38823ee0864d5d84ad88d39a4de59d832f0156"
+      },
+      "executables": [
+        "hooks/start.sh"
+      ]
+    }
+  ]
+}

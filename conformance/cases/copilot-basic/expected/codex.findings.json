@@ -1,0 +1,92 @@
+[
+  {
+    "plugin": "",
+    "code": "DERIVED",
+    "subject": "interface.displayName",
+    "detail": "Title-cased marketplace name"
+  },
+  {
+    "plugin": "",
+    "code": "DROPPED",
+    "subject": "copilot.marketplace.metadata",
+    "detail": "No codex field holds this copilot value"
+  },
+  {
+    "plugin": "",
+    "code": "DROPPED",
+    "subject": "description",
+    "detail": "Codex marketplaces have no such field"
+  },
+  {
+    "plugin": "",
+    "code": "DROPPED",
+    "subject": "owner",
+    "detail": "Codex marketplaces have no such field"
+  },
+  {
+    "plugin": "pair",
+    "code": "DERIVED",
+    "subject": "entry.category",
+    "detail": "Productivity"
+  },
+  {
+    "plugin": "pair",
+    "code": "DERIVED",
+    "subject": "entry.policy",
+    "detail": "Codex default policy"
+  },
+  {
+    "plugin": "pair",
+    "code": "DERIVED",
+    "subject": "manifest.interface",
+    "detail": "From shared metadata"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "copilot.entry.category",
+    "detail": "No codex field holds this copilot value"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "copilot.entry.strict",
+    "detail": "No codex field holds this copilot value"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "copilot.entry.tags",
+    "detail": "No codex field holds this copilot value"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "copilot.manifest.category",
+    "detail": "No codex field holds this copilot value"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "copilot.manifest.tags",
+    "detail": "No codex field holds this copilot value"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "hooks.json:sessionStart[0].powershell",
+    "detail": "No hook field in the target format holds this value"
+  },
+  {
+    "plugin": "pair",
+    "code": "REFERENCE_ONLY",
+    "subject": "agents/navigator.agent.md",
+    "detail": "Codex plugins do not register AGENT components"
+  },
+  {
+    "plugin": "pair",
+    "code": "REWRITTEN",
+    "subject": "hooks.json",
+    "detail": "Translated copilot hooks to the claude format"
+  }
+]

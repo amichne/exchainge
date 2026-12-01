@@ -1,0 +1,22 @@
+{
+  "type": "EXCHAINGE_LOCK",
+  "schemaVersion": 1,
+  "host": "codex",
+  "marketplace": "pairing",
+  "plugins": [
+    {
+      "name": "pair",
+      "path": ".agents/plugins/pair",
+      "files": {
+        ".codex-plugin/plugin.json": "sha256:3a2bb59a51c289465bded2a1187dd5763b93583e213e1a17db212e81550dca6a",
+        "agents/navigator.agent.md": "sha256:cf3d7e7855bed8e6aa526533364a927a54414b4ecf09af22166d809c7a7572e5",
+        "hooks.json": "sha256:aff08cd5f047fdac17f51646416516a1a046c8fa7a7e7df891c29c86e9372baa",
+        "hooks/greet.sh": "sha256:d76257ea310e2afb5808029e686f8348f89f545dd8c78841491d58502a47cb5f",
+        "skills/handoff/SKILL.md": "sha256:44e02caece8352f026ff37021ef0e705c0ba64cf2c012a95773033ffdc37c32c"
+      },
+      "executables": [
+        "hooks/greet.sh"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+[
+  {
+    "plugin": "",
+    "code": "DROPPED",
+    "subject": "claude.marketplace.metadata",
+    "detail": "No copilot field holds this claude value"
+  },
+  {
+    "plugin": "formatter",
+    "code": "OMITTED",
+    "subject": "source",
+    "detail": "A claude remote source has no Copilot equivalent"
+  },
+  {
+    "plugin": "review-kit",
+    "code": "DROPPED",
+    "subject": "claude.entry.category",
+    "detail": "No copilot field holds this claude value"
+  },
+  {
+    "plugin": "review-kit",
+    "code": "DROPPED",
+    "subject": "claude.entry.tags",
+    "detail": "No copilot field holds this claude value"
+  },
+  {
+    "plugin": "review-kit",
+    "code": "DROPPED",
+    "subject": "claude.manifest.outputStyles",
+    "detail": "No copilot field holds this claude value"
+  },
+  {
+    "plugin": "review-kit",
+    "code": "REFERENCE_ONLY",
+    "subject": ".mcp.json",
+    "detail": "Copilot plugins here do not register MCP components"
+  },
+  {
+    "plugin": "review-kit",
+    "code": "REFERENCE_ONLY",
+    "subject": "commands/review.md",
+    "detail": "Copilot plugins here do not register COMMAND components"
+  },
+  {
+    "plugin": "review-kit",
+    "code": "REWRITTEN",
+    "subject": ".mcp.json",
+    "detail": "${CLAUDE_PLUGIN_ROOT} -> ${PLUGIN_ROOT}; target expansion is unverified"
+  },
+  {
+    "plugin": "review-kit",
+    "code": "REWRITTEN",
+    "subject": "agents/reviewer.md",
+    "detail": "Removed the model field; its value names another host's models"
+  },
+  {
+    "plugin": "review-kit",
+    "code": "REWRITTEN",
+    "subject": "hooks.json",
+    "detail": "Translated 1 hook file(s) to Copilot's single hooks document"
+  },
+  {
+    "plugin": "review-kit",
+    "code": "REWRITTEN",
+    "subject": "hooks/hooks.json",
+    "detail": "${CLAUDE_PLUGIN_ROOT} -> ${PLUGIN_ROOT}; target expansion is unverified"
+  }
+]

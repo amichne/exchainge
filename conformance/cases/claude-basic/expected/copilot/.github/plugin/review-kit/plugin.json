@@ -1,0 +1,17 @@
+{
+  "name": "review-kit",
+  "version": "1.2.0",
+  "description": "Review a change with a checklist, a reviewer agent, and a session hook.",
+  "author": {
+    "name": "Example Maintainers"
+  },
+  "homepage": "https://example.com/review-kit",
+  "license": "MIT",
+  "keywords": [
+    "review",
+    "checklist"
+  ],
+  "skills": "./skills",
+  "agents": "./agents",
+  "hooks": "./hooks.json"
+}
