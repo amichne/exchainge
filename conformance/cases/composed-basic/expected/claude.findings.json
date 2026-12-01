@@ -1,0 +1,14 @@
+[
+  {
+    "plugin": "craft",
+    "code": "REFERENCE_ONLY",
+    "subject": "instructions/style.md",
+    "detail": "Claude plugins do not register INSTRUCTION components"
+  },
+  {
+    "plugin": "craft",
+    "code": "REWRITTEN",
+    "subject": "hooks/scope.hooks.json",
+    "detail": "${PLUGIN_ROOT} -> ${CLAUDE_PLUGIN_ROOT}; target expansion is unverified"
+  }
+]

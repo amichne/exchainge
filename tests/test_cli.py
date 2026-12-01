@@ -222,6 +222,54 @@ def test_verify_accepts_a_fresh_projection_and_rejects_an_edit(tmp_path: Path) -
     )
 
 
+def test_composed_sources_that_disagree_on_a_path_are_rejected(tmp_path: Path) -> None:
+    source = tmp_path / "src"
+    for name, text in (("a.md", "one\n"), ("b.md", "two\n")):
+        path = source / "source" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        _ = path.write_text(text)
+    document = tmp_path / "market.ir.json"
+    _ = document.write_text(
+        json.dumps(
+            {
+                "type": "EXCHAINGE_MARKETPLACE",
+                "schemaVersion": 1,
+                "origin": "codex",
+                "name": "clash",
+                "plugins": [
+                    {
+                        "name": "solo",
+                        "source": {"type": "COMPOSED"},
+                        "components": [
+                            {
+                                "kind": "INSTRUCTION",
+                                "name": "a",
+                                "path": "notes.md",
+                                "source": "source/a.md",
+                            }
+                        ],
+                        "files": [{"path": "notes.md", "source": "source/b.md"}],
+                    }
+                ],
+            }
+        )
+    )
+    result = run(
+        "project",
+        "--to",
+        "claude",
+        "--ir",
+        document,
+        "--source",
+        source,
+        "--out",
+        tmp_path / "out",
+        cwd=tmp_path,
+    )
+    assert rejection(result) == "OUTPUT_CONFLICT"
+    assert not (tmp_path / "out").exists()
+
+
 def test_verify_requires_a_lock(tmp_path: Path) -> None:
     result = run("verify", "--from", "claude", "--source", CLAUDE_INPUT, cwd=tmp_path)
     assert rejection(result) == "MISSING_LOCK"

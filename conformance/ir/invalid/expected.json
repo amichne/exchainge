@@ -1,5 +1,8 @@
 {
+  "composed-component-without-source.json": "INVALID_SHAPE",
   "dot-prefixed-path.json": "UNSAFE_PATH",
+  "local-component-with-source.json": "INVALID_SHAPE",
+  "local-plugin-with-files.json": "INVALID_SHAPE",
   "duplicate-plugin.json": "DUPLICATE_PLUGIN",
   "empty-provenance.json": "INVALID_SHAPE",
   "parent-path.json": "UNSAFE_PATH",

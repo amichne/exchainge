@@ -63,6 +63,16 @@ does not embed file bytes. `origin` records whose conventions those bytes follow
 a projection knows what to translate. For example, it rewrites
 `${CLAUDE_PLUGIN_ROOT}` to `${PLUGIN_ROOT}` in hook and MCP files.
 
+**Composed plugins.** A producer such as Slopsentral may have no plugin directory at
+all. Its plugins reference shared primitives under `source/`. A plugin with source
+`COMPOSED` gives each component a `source` path relative to the marketplace root.
+Its `files` list support files that are copied but not registered. Projection
+copies each source to its `path`. Two sources may place the same path only with
+identical bytes; otherwise projection rejects with `OUTPUT_CONFLICT`. The lock
+records every placement under `sources`, so a projected file can be traced to its
+authored origin. Ingest never produces a composed plugin: a projected tree is its
+own source.
+
 **Shared fields plus host extensions.** Fields every host spells the same way are
 first-class: name, version, description, author, homepage, repository, license,
 keywords, and components. Everything else is kept verbatim under
@@ -169,8 +179,10 @@ edited tree on purpose, delete its lock.
   Slopsentral drops these fields from its Copilot `hooks.json` today without
   reporting them.
 - **Formatting.** Round trips are equal as JSON, not byte for byte.
-- **Instructions.** Slopsentral's `INSTRUCTION` kind has no IR equivalent yet. Both
-  hosts deliver instructions through hooks.
+- **Instructions.** `INSTRUCTION` is an IR kind. Claude, Codex, and Copilot have no
+  native instruction registration, so they report it as `REFERENCE_ONLY`.
+  Slopsentral delivers instructions on those hosts through its own hooks and
+  `AGENTS.md` adapter, which stay Slopsentral policy. Amp and Pi will register them.
 - **Remote sources.** They are carried but never fetched. A cross-host remote
   source is omitted, even when the target could express an equivalent Git source.
 
@@ -180,11 +192,8 @@ Each slice is one pull request with its own fixtures.
 
 1. **Provenance.** Done: a host-neutral `exchainge-lock.json`, verified on ingest.
 2. **Copilot host.** Done: ingest, projection, and hook-format translation.
-3. **Composition and instructions.** Slopsentral plugins reference shared primitives
-   under `source/`; no composed plugin directory exists. A component may name a
-   `source` path relative to the marketplace root, which projection copies to the
-   component's `path`. An `INSTRUCTION` kind carries plain instruction files. The
-   lock then records each component's source.
+3. **Composition and instructions.** Done: `COMPOSED` plugins, component sources,
+   support `files`, the `INSTRUCTION` kind, and lock `sources`.
 4. **Amp and Pi hosts.** Exchainge generates their entrypoints from skills and
    instructions. Policy text, such as Slopsentral's script-invocation guidance,
    arrives through `extensions.amp`.

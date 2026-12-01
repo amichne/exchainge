@@ -7,7 +7,7 @@ import re
 from typing import TYPE_CHECKING
 
 import pytest
-from support import CASES, ROOT, pkl_check, without_empty
+from support import INGEST_CASES, IR_CASES, ROOT, ir_document, pkl_check, without_empty
 
 from exchainge import ir
 from exchainge.jsonvalue import Rejected, dumps, load
@@ -17,7 +17,8 @@ if TYPE_CHECKING:
 
 VALID = [
     *sorted((ROOT / "conformance/ir/valid").glob("*.json")),
-    *(case / "expected/ir.json" for case in CASES),
+    *(case / "expected/ir.json" for case in INGEST_CASES),
+    *(document for case in IR_CASES if (document := ir_document(case)) is not None),
 ]
 INVALID_DIR = ROOT / "conformance/ir/invalid"
 EXPECTED: dict[str, str] = json.loads((INVALID_DIR / "expected.json").read_bytes())
@@ -62,6 +63,6 @@ def test_pkl_schema_rejects_invalid_ir_at_a_schema_location(name: str) -> None:
 
 
 def test_encode_is_deterministic() -> None:
-    document = CASES[0] / "expected/ir.json"
+    document = INGEST_CASES[0] / "expected/ir.json"
     market = ir.decode(load(document.read_bytes(), "golden"))
     assert dumps(ir.encode(market)) == document.read_bytes()

@@ -65,6 +65,17 @@ def read_required(root: Path, rel: str) -> bytes:
     return data
 
 
+def read_entry(root: Path, rel: str) -> dict[str, File]:
+    """Read one regular file as `{"": file}`, or every file below a directory."""
+    path = _admit(root, relative(rel))
+    if not path.exists():
+        raise Rejected("MISSING_FILE", f"{rel!r} does not exist")
+    mode = path.lstat().st_mode
+    if stat.S_ISREG(mode):
+        return {"": File(path.read_bytes(), stat.S_IMODE(mode))}
+    return read_tree(root, rel)
+
+
 def read_tree(root: Path, rel: str) -> dict[str, File]:
     """Read every regular file below `rel`, keyed by its path relative to `rel`."""
     base = _admit(root, relative(rel))

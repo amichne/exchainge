@@ -46,9 +46,17 @@ def build(
         prefix = root + "/"
         tree = {key[len(prefix) :]: file for key, file in files.items() if key.startswith(prefix)}
         digests, executables = _record(tree)
-        plugins.append(
-            {"name": plugin.name, "path": root, "files": digests, "executables": executables}
-        )
+        entry: JsonObject = {
+            "name": plugin.name,
+            "path": root,
+            "files": digests,
+            "executables": executables,
+        }
+        sources = {c.path: c.source for c in plugin.components if c.source is not None}
+        sources.update({f.path: f.source for f in plugin.files})
+        if sources:
+            entry["sources"] = dict[str, Json](sorted(sources.items()))
+        plugins.append(entry)
     result: JsonObject = {
         "type": TYPE,
         "schemaVersion": SCHEMA_VERSION,
@@ -86,21 +94,30 @@ def verify(root: Path, path: str, host: str, market: Marketplace) -> Provenance 
     local = {p.name: p.source.path for p in market.plugins if isinstance(p.source, LocalSource)}
     seen: set[str] = set()
     for i, item in enumerate(array(raw.get("plugins"), path + ".plugins")):
-        where = f"{path}.plugins[{i}]"
-        entry = exact(obj(item, where), {"name", "path", "files", "executables"}, where)
-        name = identity(entry.get("name"), where + ".name")
-        directory = canonical(text(entry.get("path"), where + ".path"))
-        if local.get(name) != directory or name in seen:
-            raise Rejected("LOCK_MISMATCH", f"{name}: the catalog does not place it at {directory}")
+        name = _verify_plugin(root, item, f"{path}.plugins[{i}]", local)
+        if name in seen:
+            raise Rejected("LOCK_MISMATCH", f"{name}: the lock lists it twice")
         seen.add(name)
-        files, executables = _record(read_tree(root, directory))
-        expected_files = obj(entry.get("files"), where + ".files")
-        for key in sorted(files.keys() | expected_files.keys()):
-            if files.get(key) != expected_files.get(key):
-                raise Rejected("LOCK_MISMATCH", f"{name}: {key} differs from the lock")
-        if executables != array(entry.get("executables"), where + ".executables"):
-            raise Rejected("LOCK_MISMATCH", f"{name}: executable files differ from the lock")
     if seen != local.keys():
         raise Rejected("LOCK_MISMATCH", "The lock and the catalog list different local plugins")
     stated = raw.get("provenance")
     return None if stated is None else provenance(stated, path + ".provenance")
+
+
+def _verify_plugin(root: Path, item: Json, where: str, local: dict[str, str]) -> str:
+    """Check one locked plugin directory against the tree and return the plugin's name."""
+    entry = exact(obj(item, where), {"name", "path", "files", "executables", "sources"}, where)
+    for target, origin in obj(entry.get("sources", {}), where + ".sources").items():
+        _ = canonical(target), canonical(text(origin, f"{where}.sources.{target}"))
+    name = identity(entry.get("name"), where + ".name")
+    directory = canonical(text(entry.get("path"), where + ".path"))
+    if local.get(name) != directory:
+        raise Rejected("LOCK_MISMATCH", f"{name}: the catalog does not place it at {directory}")
+    files, executables = _record(read_tree(root, directory))
+    expected = obj(entry.get("files"), where + ".files")
+    for key in sorted(files.keys() | expected.keys()):
+        if files.get(key) != expected.get(key):
+            raise Rejected("LOCK_MISMATCH", f"{name}: {key} differs from the lock")
+    if executables != array(entry.get("executables"), where + ".executables"):
+        raise Rejected("LOCK_MISMATCH", f"{name}: executable files differ from the lock")
+    return name

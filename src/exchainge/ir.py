@@ -34,6 +34,8 @@ class Kind(StrEnum):
     COMMAND = "COMMAND"
     HOOKS = "HOOKS"
     MCP = "MCP"
+    INSTRUCTION = "INSTRUCTION"
+    """Plain guidance text that a host may load as context; no shared registration exists."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,7 +60,20 @@ class RemoteSource:
     spec: JsonObject
 
 
-type Source = LocalSource | RemoteSource
+@dataclass(frozen=True, slots=True)
+class ComposedSource:
+    """A plugin with no directory: its components and files name their own sources."""
+
+
+type Source = LocalSource | RemoteSource | ComposedSource
+
+
+@dataclass(frozen=True, slots=True)
+class FileRef:
+    """A support file or directory copied into a composed plugin without registration."""
+
+    path: str
+    source: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,6 +81,8 @@ class Component:
     kind: Kind
     name: str
     path: str
+    source: str | None = None
+    """For a composed plugin, the marketplace-relative file or directory copied to `path`."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,6 +97,7 @@ class Plugin:
     license: str | None = None
     keywords: tuple[str, ...] = ()
     components: tuple[Component, ...] = ()
+    files: tuple[FileRef, ...] = ()
     extensions: JsonObject = field(default_factory=dict[str, Json])
 
     def of(self, kind: Kind) -> tuple[Component, ...]:
@@ -167,11 +185,13 @@ def encode(market: Marketplace) -> JsonObject:
 
 
 def _plugin_json(plugin: Plugin) -> JsonObject:
-    source: JsonObject = (
-        {"type": "LOCAL", "path": plugin.source.path}
-        if isinstance(plugin.source, LocalSource)
-        else {"type": "REMOTE", "host": plugin.source.host, "spec": plugin.source.spec}
-    )
+    match plugin.source:
+        case LocalSource(path):
+            source: JsonObject = {"type": "LOCAL", "path": path}
+        case RemoteSource(host, spec):
+            source = {"type": "REMOTE", "host": host, "spec": spec}
+        case ComposedSource():
+            source = {"type": "COMPOSED"}
     result: JsonObject = {"name": plugin.name, "source": source}
     _optional(result, "version", plugin.version)
     _optional(result, "description", plugin.description)
@@ -180,12 +200,19 @@ def _plugin_json(plugin: Plugin) -> JsonObject:
     _optional(result, "repository", plugin.repository)
     _optional(result, "license", plugin.license)
     _optional(result, "keywords", list(plugin.keywords))
-    _optional(
-        result,
-        "components",
-        [{"kind": c.kind.value, "name": c.name, "path": c.path} for c in plugin.components],
-    )
+    _optional(result, "components", [_component_json(c) for c in plugin.components])
+    _optional(result, "files", [{"path": f.path, "source": f.source} for f in plugin.files])
     _optional(result, "extensions", plugin.extensions)
+    return result
+
+
+def _component_json(component: Component) -> JsonObject:
+    result: JsonObject = {
+        "kind": component.kind.value,
+        "name": component.name,
+        "path": component.path,
+    }
+    _optional(result, "source", component.source)
     return result
 
 
@@ -240,11 +267,12 @@ def _plugin(value: Json, where: str) -> Plugin:
             "license",
             "keywords",
             "components",
+            "files",
             "extensions",
         },
         where,
     )
-    return Plugin(
+    plugin = Plugin(
         name=identity(raw.get("name"), where + ".name"),
         source=_source(raw.get("source"), where + ".source"),
         version=optional_text(raw, "version", where),
@@ -258,8 +286,18 @@ def _plugin(value: Json, where: str) -> Plugin:
             _component(item, f"{where}.components[{i}]")
             for i, item in enumerate(array(raw.get("components", []), where))
         ),
+        files=tuple(
+            _file(item, f"{where}.files[{i}]")
+            for i, item in enumerate(array(raw.get("files", []), where))
+        ),
         extensions=obj(raw.get("extensions", {}), where + ".extensions"),
     )
+    if isinstance(plugin.source, ComposedSource):
+        if any(c.source is None for c in plugin.components):
+            raise Rejected("INVALID_SHAPE", f"{where}: every COMPOSED component names a source")
+    elif plugin.files or any(c.source is not None for c in plugin.components):
+        raise Rejected("INVALID_SHAPE", f"{where}: only a COMPOSED plugin names sources or files")
+    return plugin
 
 
 def _source(value: Json, where: str) -> Source:
@@ -269,19 +307,32 @@ def _source(value: Json, where: str) -> Source:
     if raw.get("type") == "REMOTE":
         _ = exact(raw, {"type", "host", "spec"}, where)
         return RemoteSource(identity(raw.get("host"), where), obj(raw.get("spec"), where))
-    raise Rejected("INVALID_SHAPE", f"{where}.type must be LOCAL or REMOTE")
+    if raw.get("type") == "COMPOSED":
+        _ = exact(raw, {"type"}, where)
+        return ComposedSource()
+    raise Rejected("INVALID_SHAPE", f"{where}.type must be LOCAL, REMOTE, or COMPOSED")
 
 
 def _component(value: Json, where: str) -> Component:
-    raw = exact(obj(value, where), {"kind", "name", "path"}, where)
+    raw = exact(obj(value, where), {"kind", "name", "path", "source"}, where)
     try:
         kind = Kind(text(raw.get("kind"), where + ".kind"))
     except ValueError as error:
         raise Rejected("INVALID_SHAPE", f"{where}.kind is not a component kind") from error
+    source = optional_text(raw, "source", where)
     return Component(
         kind,
         text(raw.get("name"), where + ".name"),
         canonical(text(raw.get("path"), where + ".path")),
+        None if source is None else canonical(source),
+    )
+
+
+def _file(value: Json, where: str) -> FileRef:
+    raw = exact(obj(value, where), {"path", "source"}, where)
+    return FileRef(
+        canonical(text(raw.get("path"), where + ".path")),
+        canonical(text(raw.get("source"), where + ".source")),
     )
 
 
