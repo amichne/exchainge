@@ -1,0 +1,68 @@
+{
+  "type": "EXCHAINGE_LOCK",
+  "schemaVersion": 1,
+  "host": "pi",
+  "marketplace": "workshop",
+  "provenance": {
+    "sourceDigest": "3f786850e387550fdab836ed7e6dc881de23001b",
+    "generatedAt": "2026-11-30T12:00:00Z"
+  },
+  "plugins": [
+    {
+      "name": "craft",
+      "path": ".pi/workshop/craft",
+      "files": {
+        "agents/critic.md": "sha256:bd506c3c71f09a4b143e0e6fc05b5c3bd554fdef90493ed59383adc3e95f63d5",
+        "hooks/pi-adapter.ts": "sha256:c670a53d57832d8a318e287699685880359f1233d58ad29a989ab5483cc9cbaf",
+        "hooks/scope.hooks.json": "sha256:a0ca4e70324ad4c9042a829d592fce8a22e5e61319da4eaebe6bfeb0e2ce3882",
+        "hooks/scope.py": "sha256:d580bbb3d498c925f86299126102632284fe753cc97948f4af12fc6f99f9891c",
+        "instructions/style.md": "sha256:07786a12a843fd82314fa16af03c9b00517a31c2763a3f1018e982a6be8857f3",
+        "native.ts": "sha256:62eabc2b23e98d73d6881b5d99350ab6692e98947c32d0294ba91d14e31d01ac",
+        "package.json": "sha256:d675b762cbabee40af364c784f7dd16f70d320538b0dacedfc295814eb1b2117",
+        "prompts/workshop-critic.md": "sha256:0e8b97e6c2f9c78c877958cb0d232164341a2a33af19f5173dfc9d5e59fc55e7",
+        "skills/plan/SKILL.md": "sha256:a7ace9b19e2a29e2db76da7d67de391aca305bcd5e31acb5d70e4c8a8dc5df07",
+        "skills/plan/scripts/plan.py": "sha256:7d1e56d4e0a93332d01b2cd47208ab827b40ad27dc7503e7561f389886471735"
+      },
+      "executables": [
+        "hooks/scope.py",
+        "skills/plan/scripts/plan.py"
+      ],
+      "sources": {
+        "agents/critic.md": "source/agents/critic.md",
+        "hooks/pi-adapter.ts": "source/hooks/pi/adapter.ts",
+        "hooks/scope.hooks.json": "source/hooks/scope.hooks.json",
+        "hooks/scope.py": "source/hooks/scope.py",
+        "instructions/style.md": "source/instructions/style.md",
+        "skills/plan": "source/skills/plan"
+      }
+    },
+    {
+      "name": "notes",
+      "path": ".pi/workshop/notes",
+      "files": {
+        "instructions/style.md": "sha256:07786a12a843fd82314fa16af03c9b00517a31c2763a3f1018e982a6be8857f3",
+        "native.ts": "sha256:2974291e398368e72a72b43db1112093d4f92c7549911b4f9429936a5a8ba303",
+        "package.json": "sha256:0ce0e5876c9ca31c0ddb165a010c96503bdd0e0262251dbecb13febb6672b2a8"
+      },
+      "executables": [],
+      "sources": {
+        "instructions/style.md": "source/instructions/style.md"
+      }
+    },
+    {
+      "name": "craft-lite",
+      "path": ".pi/workshop/craft-lite",
+      "files": {
+        "package.json": "sha256:40a80734bef1e8aadfc87b9b21f9f17030bebac159e800a0c7382f939298df71",
+        "skills/plan/SKILL.md": "sha256:a7ace9b19e2a29e2db76da7d67de391aca305bcd5e31acb5d70e4c8a8dc5df07",
+        "skills/plan/scripts/plan.py": "sha256:7d1e56d4e0a93332d01b2cd47208ab827b40ad27dc7503e7561f389886471735"
+      },
+      "executables": [
+        "skills/plan/scripts/plan.py"
+      ],
+      "sources": {
+        "skills/plan": "source/skills/plan"
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "plugin": "",
+    "code": "DROPPED",
+    "subject": "codex.marketplace.interface",
+    "detail": "No pi field holds this codex value"
+  },
+  {
+    "plugin": "notes",
+    "code": "DROPPED",
+    "subject": "codex.entry.category",
+    "detail": "No pi field holds this codex value"
+  },
+  {
+    "plugin": "notes",
+    "code": "DROPPED",
+    "subject": "codex.entry.policy",
+    "detail": "No pi field holds this codex value"
+  },
+  {
+    "plugin": "notes",
+    "code": "DROPPED",
+    "subject": "codex.manifest.interface",
+    "detail": "No pi field holds this codex value"
+  },
+  {
+    "plugin": "notes",
+    "code": "REFERENCE_ONLY",
+    "subject": "hooks/session.hooks.json",
+    "detail": "Pi registers hooks only through a runtime named in extensions.pi.entrypoint"
+  }
+]

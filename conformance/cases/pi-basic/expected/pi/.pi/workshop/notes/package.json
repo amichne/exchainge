@@ -1,0 +1,16 @@
+{
+  "name": "workshop-pi-notes",
+  "version": "2.0.0",
+  "description": "Keep plans short.",
+  "type": "module",
+  "keywords": [
+    "pi-package"
+  ],
+  "pi": {
+    "skills": [],
+    "prompts": [],
+    "extensions": [
+      "./native.ts"
+    ]
+  }
+}

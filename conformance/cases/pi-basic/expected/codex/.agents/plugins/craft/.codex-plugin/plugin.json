@@ -1,0 +1,27 @@
+{
+  "name": "craft",
+  "version": "2.0.0",
+  "description": "Plan, critique, and scope a change.",
+  "author": {
+    "name": "Workshop Maintainers"
+  },
+  "keywords": [
+    "planning",
+    "review"
+  ],
+  "skills": "./skills/",
+  "hooks": [
+    "./hooks/scope.hooks.json"
+  ],
+  "interface": {
+    "displayName": "Craft",
+    "shortDescription": "Plan, critique, and scope a change.",
+    "longDescription": "Plan, critique, and scope a change.",
+    "developerName": "Workshop Maintainers",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+[
+  {
+    "plugin": "",
+    "code": "DROPPED",
+    "subject": "claude.marketplace.metadata",
+    "detail": "No pi field holds this claude value"
+  },
+  {
+    "plugin": "",
+    "code": "DROPPED",
+    "subject": "owner",
+    "detail": "Pi catalogs have no such field"
+  },
+  {
+    "plugin": "formatter",
+    "code": "OMITTED",
+    "subject": "source",
+    "detail": "Pi catalogs list only local packages"
+  },
+  {
+    "plugin": "review-kit",
+    "code": "DROPPED",
+    "subject": "claude.entry.category",
+    "detail": "No pi field holds this claude value"
+  },
+  {
+    "plugin": "review-kit",
+    "code": "DROPPED",
+    "subject": "claude.entry.tags",
+    "detail": "No pi field holds this claude value"
+  },
+  {
+    "plugin": "review-kit",
+    "code": "DROPPED",
+    "subject": "claude.manifest.outputStyles",
+    "detail": "No pi field holds this claude value"
+  },
+  {
+    "plugin": "review-kit",
+    "code": "REFERENCE_ONLY",
+    "subject": ".mcp.json",
+    "detail": "Pi packages do not register MCP"
+  },
+  {
+    "plugin": "review-kit",
+    "code": "REFERENCE_ONLY",
+    "subject": "hooks/hooks.json",
+    "detail": "Pi registers hooks only through a runtime named in extensions.pi.entrypoint"
+  },
+  {
+    "plugin": "review-kit",
+    "code": "REWRITTEN",
+    "subject": ".mcp.json",
+    "detail": "${CLAUDE_PLUGIN_ROOT} -> ${PLUGIN_ROOT}; target expansion is unverified"
+  },
+  {
+    "plugin": "review-kit",
+    "code": "REWRITTEN",
+    "subject": "hooks/hooks.json",
+    "detail": "${CLAUDE_PLUGIN_ROOT} -> ${PLUGIN_ROOT}; target expansion is unverified"
+  },
+  {
+    "plugin": "review-kit",
+    "code": "REWRITTEN",
+    "subject": "prompts/example-tools-reviewer.md",
+    "detail": "Converted agents/reviewer.md to a Pi prompt that keeps only its description"
+  }
+]

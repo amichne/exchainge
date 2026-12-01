@@ -1,0 +1,26 @@
+[
+  {
+    "plugin": "",
+    "code": "DROPPED",
+    "subject": "owner",
+    "detail": "Pi catalogs have no such field"
+  },
+  {
+    "plugin": "craft",
+    "code": "DROPPED",
+    "subject": "amp.entrypoint.skillResultGuidance",
+    "detail": "No pi field holds this amp value"
+  },
+  {
+    "plugin": "craft",
+    "code": "DROPPED",
+    "subject": "hooks/scope.hooks.json:UserPromptSubmit[0].hooks[0].statusMessage",
+    "detail": "No hook field in the target format holds this value"
+  },
+  {
+    "plugin": "craft",
+    "code": "REWRITTEN",
+    "subject": "prompts/workshop-critic.md",
+    "detail": "Converted agents/critic.md to a Pi prompt that keeps only its description"
+  }
+]

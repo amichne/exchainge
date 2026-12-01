@@ -87,9 +87,10 @@ def run(argv: Sequence[str]) -> bytes:
         return dumps(ir.encode(HOSTS[args.origin].ingest(source)))
     if command == "verify":
         host = HOSTS[args.origin]
-        if not lock.present(source, host.convention.lock):
-            raise Rejected("MISSING_LOCK", f"{host.convention.lock} does not exist")
         market = host.ingest(source)
+        path = host.convention.lock_path(market.name)
+        if not lock.present(source, path):
+            raise Rejected("MISSING_LOCK", f"{path} does not exist")
         return dumps(
             {
                 "type": "VERIFIED",

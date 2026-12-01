@@ -1,0 +1,21 @@
+{
+  "name": "workshop-pi",
+  "version": "2.0.0",
+  "description": "Plugins composed from shared primitives.",
+  "type": "module",
+  "keywords": [
+    "pi-package"
+  ],
+  "pi": {
+    "skills": [
+      "./craft/skills/plan"
+    ],
+    "prompts": [
+      "./craft/prompts/workshop-critic.md"
+    ],
+    "extensions": [
+      "./craft/native.ts",
+      "./notes/native.ts"
+    ]
+  }
+}

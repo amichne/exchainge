@@ -17,6 +17,18 @@
       "category": "Productivity"
     },
     {
+      "name": "notes",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/notes"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
       "name": "craft-lite",
       "source": {
         "source": "local",

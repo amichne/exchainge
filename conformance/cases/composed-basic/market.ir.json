@@ -53,6 +53,10 @@
         {
           "path": "hooks/scope.py",
           "source": "source/hooks/scope.py"
+        },
+        {
+          "path": "hooks/pi-adapter.ts",
+          "source": "source/hooks/pi/adapter.ts"
         }
       ],
       "extensions": {
@@ -60,8 +64,29 @@
           "entrypoint": {
             "skillResultGuidance": "Run bundled scripts through the interpreter named in their shebang."
           }
+        },
+        "pi": {
+          "entrypoint": {
+            "runtime": "hooks/pi-adapter.ts"
+          }
         }
       }
+    },
+    {
+      "name": "notes",
+      "source": {
+        "type": "COMPOSED"
+      },
+      "version": "2.0.0",
+      "description": "Keep plans short.",
+      "components": [
+        {
+          "kind": "INSTRUCTION",
+          "name": "style",
+          "path": "instructions/style.md",
+          "source": "source/instructions/style.md"
+        }
+      ]
     },
     {
       "name": "craft-lite",

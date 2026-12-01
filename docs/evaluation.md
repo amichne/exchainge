@@ -145,12 +145,31 @@ edited tree on purpose, delete its lock.
 
 ## Gaps in v0
 
-- **Hosts.** Claude, Codex, Copilot, and Amp are covered. Pi is next. Decision
+- **Hosts.** Claude, Codex, Copilot, Amp, and Pi are covered. Decision
   (2026-11-30): exchainge generates entrypoints from the IR, and Slopsentral
   supplies only policy through extensions. Pi's hook runtime (`adapter.ts`,
   `controls.ts`) manages Slopsentral's private Python runtime and settings. It stays
   a Slopsentral file that the IR names. Exchainge generates the entrypoint that
   loads it.
+- **Pi conventions (unverified natively).** Taken from Slopsentral's `Pi.pkl`:
+  - The tree is `.pi/<marketplace>`. It holds a `{name, plugins: [{name, path}]}`
+    catalog and an aggregate `<marketplace>-pi` package that lists every plugin's
+    resources. Each skill name appears once.
+  - Each plugin is a `<marketplace>-pi-<plugin>` package with `keywords:
+    ["pi-package", ...]` and a `pi` block of skills, prompts, and extensions.
+  - Agents become `prompts/<marketplace>-<agent>.md` with only a `description`.
+    Commands are registered as prompts unchanged.
+  - With `extensions.pi.entrypoint.runtime`, `native.ts` calls that module's
+    `register` with Slopsentral's adapter JSON. Only `SessionStart`,
+    `UserPromptSubmit`, and `Stop` command hooks at `hooks/<name>.hooks.json`
+    register. Matchers are reported as `DROPPED`, and timeouts default to 30.
+  - Without a runtime, `native.ts` appends instruction files to the system prompt,
+    and hooks are `REFERENCE_ONLY`.
+  - The API import, `@earendil-works/pi-coding-agent`, is copied from Slopsentral.
+  - Slopsentral-only details stay in Slopsentral and arrive through
+    `extensions.pi.package` or a Pi-specific IR: `engines`, the empty root
+    `AGENTS.md`, `native-inventory.json`, and the filter that drops `-context`
+    hooks. The lock covers what `native-inventory.json` did.
 - **Amp conventions (unverified natively).** Taken from Slopsentral's `harness/amp`
   branch:
   - The catalog is `{name, plugins: [{name, path}]}`.
@@ -209,9 +228,8 @@ Each slice is one pull request with its own fixtures.
 2. **Copilot host.** Done: ingest, projection, and hook-format translation.
 3. **Composition and instructions.** Done: `COMPOSED` plugins, component sources,
    support `files`, the `INSTRUCTION` kind, and lock `sources`.
-4. **Amp and Pi hosts.** Amp is done. For Pi, exchainge generates `package.json`,
-   prompts from agents, and the `native.ts` entrypoint. The hook runtime module
-   arrives as a composed file named in `extensions.pi`.
+4. **Amp and Pi hosts.** Done. Pi's hook runtime stays a Slopsentral file that the
+   IR names.
 5. **Slopsentral adapter.** Make exchainge public. Slopsentral pins it by commit,
    emits IR from its source graph, and runs `exchainge project` for every
    harness. Diff against today's published trees until they match or each

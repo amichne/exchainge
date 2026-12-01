@@ -40,7 +40,13 @@ class Convention:
     """The environment variable that hook and MCP commands use to find the plugin."""
     hooks: Format
     lock: str
-    """Where projection writes the lock, beside the host catalog and outside every plugin."""
+    """Where projection writes the lock, beside the host catalog and outside every plugin.
+
+    `{name}` stands for the marketplace name, for hosts whose tree is named after it.
+    """
+
+    def lock_path(self, marketplace: str) -> str:
+        return self.lock.replace("{name}", marketplace)
 
     @property
     def root_token(self) -> str:
@@ -75,7 +81,14 @@ AMP = Convention(
     Format.CLAUDE,
     ".amp/plugins/" + lock.FILE_NAME,
 )
-CONVENTIONS = {c.name: c for c in (CLAUDE, CODEX, COPILOT, AMP)}
+PI = Convention(
+    "pi",
+    ("package.json", "native.ts"),
+    "PLUGIN_ROOT",
+    Format.CLAUDE,
+    ".pi/{name}/" + lock.FILE_NAME,
+)
+CONVENTIONS = {c.name: c for c in (CLAUDE, CODEX, COPILOT, AMP, PI)}
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,7 +128,10 @@ class Builder:
         self.roots.append((plugin, root))
 
     def done(self, market: Marketplace) -> Projection:
-        self.json(self.target.lock, lock.build(self.target.name, market, self.roots, self.files))
+        self.json(
+            self.target.lock_path(market.name),
+            lock.build(self.target.name, market, self.roots, self.files),
+        )
         return Projection(dict(sorted(self.files.items())), tuple(sorted(self.findings)))
 
     def payload(self, market: Marketplace, plugin: Plugin, root: Path) -> dict[str, File]:
@@ -222,7 +238,8 @@ def _compose(plugin: Plugin, root: Path) -> dict[str, File]:
 
 def locked(root: Path, convention: Convention, market: Marketplace) -> Marketplace:
     """Verify the tree's lock, if any, and carry its provenance into the IR."""
-    return replace(market, provenance=lock.verify(root, convention.lock, convention.name, market))
+    path = convention.lock_path(market.name)
+    return replace(market, provenance=lock.verify(root, path, convention.name, market))
 
 
 def redundant_fields(plugin: Plugin) -> JsonObject:

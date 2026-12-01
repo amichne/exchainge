@@ -1,0 +1,21 @@
+{
+  "name": "notebook-pi-notes",
+  "version": "0.3.0",
+  "description": "Capture decisions as notes during a session.",
+  "type": "module",
+  "keywords": [
+    "pi-package",
+    "notes"
+  ],
+  "author": {
+    "name": "Example Maintainers"
+  },
+  "license": "UNLICENSED",
+  "pi": {
+    "skills": [
+      "./skills/take-notes"
+    ],
+    "prompts": [],
+    "extensions": []
+  }
+}

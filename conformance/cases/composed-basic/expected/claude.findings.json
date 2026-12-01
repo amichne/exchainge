@@ -7,6 +7,12 @@
   },
   {
     "plugin": "craft",
+    "code": "DROPPED",
+    "subject": "pi.entrypoint.runtime",
+    "detail": "No claude field holds this pi value"
+  },
+  {
+    "plugin": "craft",
     "code": "REFERENCE_ONLY",
     "subject": "instructions/style.md",
     "detail": "Claude plugins do not register INSTRUCTION components"
@@ -16,5 +22,11 @@
     "code": "REWRITTEN",
     "subject": "hooks/scope.hooks.json",
     "detail": "${PLUGIN_ROOT} -> ${CLAUDE_PLUGIN_ROOT}; target expansion is unverified"
+  },
+  {
+    "plugin": "notes",
+    "code": "REFERENCE_ONLY",
+    "subject": "instructions/style.md",
+    "detail": "Claude plugins do not register INSTRUCTION components"
   }
 ]

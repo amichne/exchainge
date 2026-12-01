@@ -1,0 +1,44 @@
+[
+  {
+    "plugin": "",
+    "code": "DERIVED",
+    "subject": "owner",
+    "detail": "Copilot catalogs name an owner; used the name"
+  },
+  {
+    "plugin": "craft",
+    "code": "DROPPED",
+    "subject": "hooks/scope.hooks.json:UserPromptSubmit[0].hooks[0].statusMessage",
+    "detail": "No hook field in the target format holds this value"
+  },
+  {
+    "plugin": "craft",
+    "code": "DROPPED",
+    "subject": "pi.entrypoint.runtime",
+    "detail": "No copilot field holds this pi value"
+  },
+  {
+    "plugin": "craft",
+    "code": "REFERENCE_ONLY",
+    "subject": "instructions/style.md",
+    "detail": "Copilot plugins here do not register INSTRUCTION components"
+  },
+  {
+    "plugin": "craft",
+    "code": "REFERENCE_ONLY",
+    "subject": "prompts/workshop-critic.md",
+    "detail": "Copilot plugins here do not register COMMAND components"
+  },
+  {
+    "plugin": "craft",
+    "code": "REWRITTEN",
+    "subject": "hooks.json",
+    "detail": "Translated 1 hook file(s) to Copilot's single hooks document"
+  },
+  {
+    "plugin": "notes",
+    "code": "REFERENCE_ONLY",
+    "subject": "instructions/style.md",
+    "detail": "Copilot plugins here do not register INSTRUCTION components"
+  }
+]
