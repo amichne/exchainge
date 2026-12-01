@@ -1,6 +1,6 @@
-# exchainge
+# xchg
 
-Move agent plugin marketplaces between hosts. Exchainge ingests a native
+Move agent plugin marketplaces between hosts. xchg ingests a native
 marketplace into a host-neutral IR and projects that IR to any supported host. It
 reports every value the target cannot hold.
 
@@ -23,12 +23,12 @@ The command needs [uv](https://docs.astral.sh/uv/) and no other runtime
 dependencies.
 
 ```sh
-bin/exchainge ingest  --from claude --source ./market > market.ir.json
-bin/exchainge project --to codex --ir market.ir.json --source ./market --out /tmp/codex
-bin/exchainge convert --from claude --to codex --source ./market --out /tmp/codex
+bin/xchg ingest  --from claude --source ./market > market.ir.json
+bin/xchg project --to codex --ir market.ir.json --source ./market --out /tmp/codex
+bin/xchg convert --from claude --to codex --source ./market --out /tmp/codex
 ```
 
-`--out` must be a new directory outside the source. Exchainge builds the whole
+`--out` must be a new directory outside the source. xchg builds the whole
 tree beside it, then renames it into place atomically. It never replaces an
 existing directory.
 
@@ -46,17 +46,17 @@ exits 1, leaving no output behind. Usage errors exit 2.
 
 ## Locks
 
-Every projection writes `exchainge-lock.json` beside the host catalog. The lock
+Every projection writes `xchg-lock.json` beside the host catalog. The lock
 records each local plugin's directory, the SHA-256 of every file below it, and which
 files are executable. It also carries the IR's `provenance`, a source digest and a
-timestamp stated by the producer. Exchainge never invents either value.
+timestamp stated by the producer. xchg never invents either value.
 
 Ingest checks a tree against its lock whenever one is present. Any added, removed,
 or changed file, or a changed executable bit, rejects the ingest with
 `LOCK_MISMATCH`. `verify` runs the same check and also requires a lock:
 
 ```sh
-bin/exchainge verify --from codex --source /tmp/codex
+bin/xchg verify --from codex --source /tmp/codex
 ```
 
 ```json
@@ -99,4 +99,4 @@ bin/check   # uv sync, ruff format and lint, strict pyright, pytest
 
 The tests need Pkl 0.32 or later on `PATH`, or `PKL_BIN` set to its path. CI pins
 0.33.0. To regenerate the goldens after an intended change, run
-`EXCHAINGE_UPDATE_GOLDENS=1 uv run pytest -k golden`, then review the diff.
+`XCHG_UPDATE_GOLDENS=1 uv run pytest -k golden`, then review the diff.

@@ -8,17 +8,17 @@ import subprocess
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from exchainge import ir
-from exchainge.hosts import HOSTS
-from exchainge.jsonvalue import load
+from xchg import ir
+from xchg.hosts import HOSTS
+from xchg.jsonvalue import load
 
 if TYPE_CHECKING:
-    from exchainge.ir import Marketplace
-    from exchainge.jsonvalue import Json
+    from xchg.ir import Marketplace
+    from xchg.jsonvalue import Json
 
 ROOT = Path(__file__).resolve().parent.parent
 ALL_CASES = sorted(p for p in (ROOT / "conformance/cases").iterdir() if p.is_dir())
-UPDATE = os.environ.get("EXCHAINGE_UPDATE_GOLDENS") == "1"
+UPDATE = os.environ.get("XCHG_UPDATE_GOLDENS") == "1"
 EXECUTABLE = 0o111
 
 

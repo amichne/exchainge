@@ -1,6 +1,6 @@
 # Repository instructions
 
-Exchainge converts agent plugin marketplaces through a host-neutral IR. Python is
+xchg converts agent plugin marketplaces through a host-neutral IR. Python is
 the reference implementation. A Go port is planned, so keep the contract outside
 Python.
 
@@ -11,7 +11,7 @@ Python.
 - Report losses as findings. A projection never drops a value silently.
 - Keep the runtime on the standard library. Development tools live in the `dev`
   dependency group.
-- Goldens change only through `EXCHAINGE_UPDATE_GOLDENS=1` and a reviewed diff.
+- Goldens change only through `XCHG_UPDATE_GOLDENS=1` and a reviewed diff.
 - Host conventions you have not verified against a native host are stated as
   unverified in `docs/evaluation.md`.
 

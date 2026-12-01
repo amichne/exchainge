@@ -12,7 +12,7 @@ from support import ROOT, tree
 if TYPE_CHECKING:
     from pathlib import Path
 
-COMMAND = ROOT / "bin/exchainge"
+COMMAND = ROOT / "bin/xchg"
 CLAUDE_INPUT = ROOT / "conformance/cases/claude-basic/input"
 USAGE_ERROR = 2
 
@@ -56,7 +56,7 @@ def test_convert_from_another_directory_into_an_awkward_path(tmp_path: Path) -> 
     assert outcome["type"] == "PROJECTED"
     assert outcome["out"] == str(out)
     assert (out / ".agents/plugins/review-kit/.codex-plugin/plugin.json").is_file()
-    assert not list(tmp_path.glob(".exchainge-*"))
+    assert not list(tmp_path.glob(".xchg-*"))
 
 
 def test_ingest_then_project_equals_convert(tmp_path: Path) -> None:
@@ -187,7 +187,7 @@ def test_missing_component_files_are_rejected_without_output(tmp_path: Path) -> 
 
     assert rejection(result) == "MISSING_COMPONENT"
     assert not (tmp_path / "out").exists()
-    assert not list(tmp_path.glob(".exchainge-*"))
+    assert not list(tmp_path.glob(".xchg-*"))
 
 
 def test_verify_accepts_a_fresh_projection_and_rejects_an_edit(tmp_path: Path) -> None:
@@ -232,7 +232,7 @@ def test_composed_sources_that_disagree_on_a_path_are_rejected(tmp_path: Path) -
     _ = document.write_text(
         json.dumps(
             {
-                "type": "EXCHAINGE_MARKETPLACE",
+                "type": "XCHG_MARKETPLACE",
                 "schemaVersion": 1,
                 "origin": "codex",
                 "name": "clash",
