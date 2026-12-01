@@ -1,0 +1,50 @@
+[
+  {
+    "plugin": "",
+    "code": "DROPPED",
+    "subject": "codex.marketplace.interface",
+    "detail": "No amp field holds this codex value"
+  },
+  {
+    "plugin": "notes",
+    "code": "DROPPED",
+    "subject": "author",
+    "detail": "Amp bundles have no such field"
+  },
+  {
+    "plugin": "notes",
+    "code": "DROPPED",
+    "subject": "codex.entry.category",
+    "detail": "No amp field holds this codex value"
+  },
+  {
+    "plugin": "notes",
+    "code": "DROPPED",
+    "subject": "codex.entry.policy",
+    "detail": "No amp field holds this codex value"
+  },
+  {
+    "plugin": "notes",
+    "code": "DROPPED",
+    "subject": "codex.manifest.interface",
+    "detail": "No amp field holds this codex value"
+  },
+  {
+    "plugin": "notes",
+    "code": "DROPPED",
+    "subject": "keywords",
+    "detail": "Amp bundles have no such field"
+  },
+  {
+    "plugin": "notes",
+    "code": "DROPPED",
+    "subject": "license",
+    "detail": "Amp bundles have no such field"
+  },
+  {
+    "plugin": "notes",
+    "code": "REFERENCE_ONLY",
+    "subject": "hooks/session.hooks.json",
+    "detail": "Amp bundles do not register HOOKS components"
+  }
+]

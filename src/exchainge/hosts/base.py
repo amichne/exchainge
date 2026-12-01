@@ -34,8 +34,8 @@ class Convention:
     """What a host owns inside a plugin directory and how hook commands find it."""
 
     name: str
-    manifest: str
-    """The file or directory inside a plugin that holds the host's own manifest."""
+    owned: tuple[str, ...]
+    """Files or directories inside a plugin that the host generates, such as its manifest."""
     root_name: str
     """The environment variable that hook and MCP commands use to find the plugin."""
     hooks: Format
@@ -52,23 +52,30 @@ class Convention:
         return re.compile(r"\$\{" + name + r"\}|\$" + name + r"\b")
 
     def owns(self, path: str) -> bool:
-        return path == self.manifest or path.startswith(self.manifest + "/")
+        return any(path == own or path.startswith(own + "/") for own in self.owned)
 
 
 CLAUDE = Convention(
     "claude",
-    ".claude-plugin",
+    (".claude-plugin",),
     "CLAUDE_PLUGIN_ROOT",
     Format.CLAUDE,
     ".claude-plugin/" + lock.FILE_NAME,
 )
 CODEX = Convention(
-    "codex", ".codex-plugin", "PLUGIN_ROOT", Format.CLAUDE, ".agents/plugins/" + lock.FILE_NAME
+    "codex", (".codex-plugin",), "PLUGIN_ROOT", Format.CLAUDE, ".agents/plugins/" + lock.FILE_NAME
 )
 COPILOT = Convention(
-    "copilot", "plugin.json", "PLUGIN_ROOT", Format.COPILOT, ".github/plugin/" + lock.FILE_NAME
+    "copilot", ("plugin.json",), "PLUGIN_ROOT", Format.COPILOT, ".github/plugin/" + lock.FILE_NAME
 )
-CONVENTIONS = {c.name: c for c in (CLAUDE, CODEX, COPILOT)}
+AMP = Convention(
+    "amp",
+    ("index.js", "package.json"),
+    "PLUGIN_ROOT",
+    Format.CLAUDE,
+    ".amp/plugins/" + lock.FILE_NAME,
+)
+CONVENTIONS = {c.name: c for c in (CLAUDE, CODEX, COPILOT, AMP)}
 
 
 @dataclass(frozen=True, slots=True)

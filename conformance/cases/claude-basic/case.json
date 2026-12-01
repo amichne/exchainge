@@ -1,4 +1,4 @@
 {
   "origin": "claude",
-  "targets": ["claude", "codex", "copilot"]
+  "targets": ["claude", "codex", "copilot", "amp"]
 }

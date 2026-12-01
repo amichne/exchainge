@@ -1,0 +1,9 @@
+{
+  "name": "example-tools",
+  "plugins": [
+    {
+      "name": "review-kit",
+      "path": "review-kit"
+    }
+  ]
+}

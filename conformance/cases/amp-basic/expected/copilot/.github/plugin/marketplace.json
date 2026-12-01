@@ -1,0 +1,23 @@
+{
+  "name": "workshop",
+  "owner": {
+    "name": "workshop"
+  },
+  "metadata": {
+    "pluginRoot": ".github/plugin"
+  },
+  "plugins": [
+    {
+      "name": "craft",
+      "source": "craft",
+      "version": "2.0.0",
+      "description": "Plan, critique, and scope a change."
+    },
+    {
+      "name": "craft-lite",
+      "source": "craft-lite",
+      "version": "2.0.0",
+      "description": "Plan a change."
+    }
+  ]
+}

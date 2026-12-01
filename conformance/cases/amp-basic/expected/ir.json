@@ -1,0 +1,56 @@
+{
+  "type": "EXCHAINGE_MARKETPLACE",
+  "schemaVersion": 1,
+  "origin": "amp",
+  "name": "workshop",
+  "provenance": {
+    "sourceDigest": "3f786850e387550fdab836ed7e6dc881de23001b",
+    "generatedAt": "2026-11-30T12:00:00Z"
+  },
+  "plugins": [
+    {
+      "name": "craft",
+      "source": {
+        "type": "LOCAL",
+        "path": ".amp/plugins/craft"
+      },
+      "version": "2.0.0",
+      "description": "Plan, critique, and scope a change.",
+      "components": [
+        {
+          "kind": "SKILL",
+          "name": "plan",
+          "path": "skills/plan"
+        },
+        {
+          "kind": "INSTRUCTION",
+          "name": "style",
+          "path": "instructions/style.md"
+        }
+      ],
+      "extensions": {
+        "amp": {
+          "entrypoint": {
+            "skillResultGuidance": "Run bundled scripts through the interpreter named in their shebang."
+          }
+        }
+      }
+    },
+    {
+      "name": "craft-lite",
+      "source": {
+        "type": "LOCAL",
+        "path": ".amp/plugins/craft-lite"
+      },
+      "version": "2.0.0",
+      "description": "Plan a change.",
+      "components": [
+        {
+          "kind": "SKILL",
+          "name": "plan",
+          "path": "skills/plan"
+        }
+      ]
+    }
+  ]
+}

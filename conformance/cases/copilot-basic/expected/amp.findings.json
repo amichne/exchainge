@@ -1,0 +1,92 @@
+[
+  {
+    "plugin": "",
+    "code": "DROPPED",
+    "subject": "copilot.marketplace.metadata",
+    "detail": "No amp field holds this copilot value"
+  },
+  {
+    "plugin": "",
+    "code": "DROPPED",
+    "subject": "description",
+    "detail": "Amp catalogs have no such field"
+  },
+  {
+    "plugin": "",
+    "code": "DROPPED",
+    "subject": "owner",
+    "detail": "Amp catalogs have no such field"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "author",
+    "detail": "Amp bundles have no such field"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "copilot.entry.category",
+    "detail": "No amp field holds this copilot value"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "copilot.entry.strict",
+    "detail": "No amp field holds this copilot value"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "copilot.entry.tags",
+    "detail": "No amp field holds this copilot value"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "copilot.manifest.category",
+    "detail": "No amp field holds this copilot value"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "copilot.manifest.tags",
+    "detail": "No amp field holds this copilot value"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "hooks.json:sessionStart[0].powershell",
+    "detail": "No hook field in the target format holds this value"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "keywords",
+    "detail": "Amp bundles have no such field"
+  },
+  {
+    "plugin": "pair",
+    "code": "DROPPED",
+    "subject": "license",
+    "detail": "Amp bundles have no such field"
+  },
+  {
+    "plugin": "pair",
+    "code": "REFERENCE_ONLY",
+    "subject": "agents/navigator.agent.md",
+    "detail": "Amp bundles do not register AGENT components"
+  },
+  {
+    "plugin": "pair",
+    "code": "REFERENCE_ONLY",
+    "subject": "hooks.json",
+    "detail": "Amp bundles do not register HOOKS components"
+  },
+  {
+    "plugin": "pair",
+    "code": "REWRITTEN",
+    "subject": "hooks.json",
+    "detail": "Translated copilot hooks to the claude format"
+  }
+]

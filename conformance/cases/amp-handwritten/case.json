@@ -1,0 +1,5 @@
+{
+  "origin": "amp",
+  "targets": [],
+  "rejects": "UNSUPPORTED_ENTRYPOINT"
+}

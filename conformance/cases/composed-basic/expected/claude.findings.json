@@ -1,6 +1,12 @@
 [
   {
     "plugin": "craft",
+    "code": "DROPPED",
+    "subject": "amp.entrypoint.skillResultGuidance",
+    "detail": "No claude field holds this amp value"
+  },
+  {
+    "plugin": "craft",
     "code": "REFERENCE_ONLY",
     "subject": "instructions/style.md",
     "detail": "Claude plugins do not register INSTRUCTION components"
