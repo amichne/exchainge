@@ -31,6 +31,10 @@ explicit**. Exchainge reports each one as a finding. Nothing is dropped silently
 | Provenance passes through unchanged | The `codex-locked` case carries `provenance` from its input lock to the IR and to both projections |
 | Reprojecting a locked tree is byte-identical | `test_reprojecting_a_locked_projection_is_byte_identical` |
 
+Slopsentral's published Copilot tree (5 plugins, 547 files) passed the same manual
+round trip through `copilot`: no findings, every file JSON-equal, and `verify`
+accepted the result.
+
 A manual run on Slopsentral's published Codex tree also passed: five plugins and 534
 files went through `convert --from codex --to codex` with no findings. Every
 manifest came back JSON-equal to the original. It does not run in CI. After the
@@ -131,18 +135,39 @@ edited tree on purpose, delete its lock.
 
 ## Gaps in v0
 
-- **Hosts.** Only Claude and Codex are covered. Copilot comes next, because its
-  shapes already exist in `Targets.pkl`. Amp and Pi follow, but they need a decision
-  on who owns their generated entrypoints.
-- **Hook semantics.** Event names pass through without validation. The Codex
-  `${PLUGIN_ROOT}` variable is taken from Slopsentral's current output, and native
-  expansion is unverified, especially inside `.mcp.json`.
+- **Hosts.** Claude, Codex, and Copilot are covered. Amp and Pi are next. Decision
+  (2026-11-30): exchainge generates their entrypoints from the IR, and Slopsentral
+  supplies only policy text through extensions.
+- **Hook semantics.** Event names pass through without validation, so Claude's
+  `SessionStart` reaches Copilot unchanged and Copilot's `sessionStart` reaches
+  Claude unchanged. Slopsentral publishes Claude-style names to Copilot today. The
+  `${PLUGIN_ROOT}` variable for Codex and Copilot is taken from Slopsentral's
+  current output, and native expansion is unverified, especially inside `.mcp.json`.
 - **Claude custom paths.** Custom `commands`, `agents`, and `skills` paths, and
   inline `hooks` or `mcpServers` objects, are kept only as extensions.
 - **Codex agents.** Slopsentral's `agents/*.toml` files are copied but not modeled.
 - **Provenance.** Ported as `exchainge-lock.json`; see [Provenance](#provenance).
   Slopsentral's `sourcePath` mapping from authored source to plugin paths is not
   carried. It belongs to the Slopsentral adapter slice.
+- **Copilot conventions (unverified natively).** All of the following are taken
+  from Slopsentral's published `.github/plugin` tree and not checked against
+  Copilot CLI:
+  - `plugin.json` sits at the plugin root.
+  - The catalog uses bare sources under `metadata.pluginRoot`.
+  - Each plugin registers one skills directory, one agents directory, and one
+    `hooks.json` (`{"version": 1, "hooks": {Event: [{"type": "command", "bash",
+    "matcher", "timeoutSec"}]}}`).
+  - MCP files and commands are not registered.
+  - A `model:` frontmatter line is removed from foreign agents, because its value
+    names another host's models.
+
+  The lock at `.github/plugin/exchainge-lock.json` is new: Slopsentral writes no lock
+  for Copilot.
+- **Hook translation.** Only command hooks cross between the Claude and Copilot
+  formats. The core fields are the command, matcher, and timeout. Anything else,
+  such as Codex `statusMessage` or Copilot `powershell`, is reported as `DROPPED`.
+  Slopsentral drops these fields from its Copilot `hooks.json` today without
+  reporting them.
 - **Formatting.** Round trips are equal as JSON, not byte for byte.
 - **Instructions.** Slopsentral's `INSTRUCTION` kind has no IR equivalent yet. Both
   hosts deliver instructions through hooks.
@@ -154,14 +179,22 @@ edited tree on purpose, delete its lock.
 Each slice is one pull request with its own fixtures.
 
 1. **Provenance.** Done: a host-neutral `exchainge-lock.json`, verified on ingest.
-2. **Copilot host.** Ingest and project, with a fixture taken from Slopsentral's
-   `.github/plugin`.
-3. **Slopsentral adapter.** Slopsentral emits IR in place of its plan input and runs
-   `exchainge project`. Diff the result against today's published trees until it
-   matches.
-4. **Git source mapping.** Map Claude `github` and `url` sources to their Codex
+2. **Copilot host.** Done: ingest, projection, and hook-format translation.
+3. **Composition and instructions.** Slopsentral plugins reference shared primitives
+   under `source/`; no composed plugin directory exists. A component may name a
+   `source` path relative to the marketplace root, which projection copies to the
+   component's `path`. An `INSTRUCTION` kind carries plain instruction files. The
+   lock then records each component's source.
+4. **Amp and Pi hosts.** Exchainge generates their entrypoints from skills and
+   instructions. Policy text, such as Slopsentral's script-invocation guidance,
+   arrives through `extensions.amp`.
+5. **Slopsentral adapter.** Make exchainge public. Slopsentral pins it by commit,
+   emits IR from its source graph, and runs `exchainge project` for every
+   harness. Diff against today's published trees until they match or each
+   difference is a reported finding. Then delete `tools/projection`.
+6. **Git source mapping.** Map Claude `github` and `url` sources to their Codex
    equivalents where one exists.
-5. **Go port.** Generate structs from `Ir.pkl` with `pkl-gen-go`. Port `jsonvalue`,
+7. **Go port.** Generate structs from `Ir.pkl` with `pkl-gen-go`. Port `jsonvalue`,
    `ir`, the hosts, and `publish`, in that order. Run the same `conformance/`
    directory. `golang.org/x/sys/unix` exposes the exclusive rename calls on Darwin
    and Linux. The port is done when the Go binary passes every case and the Python

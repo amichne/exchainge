@@ -1,0 +1,75 @@
+{
+  "type": "EXCHAINGE_MARKETPLACE",
+  "schemaVersion": 1,
+  "origin": "copilot",
+  "name": "pairing",
+  "owner": {
+    "name": "Pairing Maintainers"
+  },
+  "description": "Pair-programming helpers.",
+  "extensions": {
+    "copilot": {
+      "marketplace": {
+        "metadata": {
+          "description": "Pair-programming helpers.",
+          "pluginRoot": ".github/plugin"
+        }
+      }
+    }
+  },
+  "plugins": [
+    {
+      "name": "pair",
+      "source": {
+        "type": "LOCAL",
+        "path": ".github/plugin/pair"
+      },
+      "version": "0.3.0",
+      "description": "Hand work between a driver and a navigator.",
+      "author": {
+        "name": "Pairing Maintainers"
+      },
+      "license": "MIT",
+      "keywords": [
+        "pairing",
+        "handoff"
+      ],
+      "components": [
+        {
+          "kind": "SKILL",
+          "name": "handoff",
+          "path": "skills/handoff"
+        },
+        {
+          "kind": "AGENT",
+          "name": "navigator",
+          "path": "agents/navigator.agent.md"
+        },
+        {
+          "kind": "HOOKS",
+          "name": "hooks",
+          "path": "hooks.json"
+        }
+      ],
+      "extensions": {
+        "copilot": {
+          "entry": {
+            "description": "Hand work between a driver and a navigator.",
+            "version": "0.3.0",
+            "category": "Engineering",
+            "tags": [
+              "pairing"
+            ],
+            "strict": true
+          },
+          "manifest": {
+            "category": "Engineering",
+            "tags": [
+              "pairing"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

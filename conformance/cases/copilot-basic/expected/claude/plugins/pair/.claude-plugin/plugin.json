@@ -1,0 +1,14 @@
+{
+  "name": "pair",
+  "version": "0.3.0",
+  "description": "Hand work between a driver and a navigator.",
+  "author": {
+    "name": "Pairing Maintainers"
+  },
+  "license": "MIT",
+  "keywords": [
+    "pairing",
+    "handoff"
+  ],
+  "hooks": "./hooks.json"
+}

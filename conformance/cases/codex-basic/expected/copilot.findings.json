@@ -1,0 +1,38 @@
+[
+  {
+    "plugin": "",
+    "code": "DERIVED",
+    "subject": "owner",
+    "detail": "Copilot catalogs name an owner; used the name"
+  },
+  {
+    "plugin": "",
+    "code": "DROPPED",
+    "subject": "codex.marketplace.interface",
+    "detail": "No copilot field holds this codex value"
+  },
+  {
+    "plugin": "notes",
+    "code": "DROPPED",
+    "subject": "codex.entry.category",
+    "detail": "No copilot field holds this codex value"
+  },
+  {
+    "plugin": "notes",
+    "code": "DROPPED",
+    "subject": "codex.entry.policy",
+    "detail": "No copilot field holds this codex value"
+  },
+  {
+    "plugin": "notes",
+    "code": "DROPPED",
+    "subject": "codex.manifest.interface",
+    "detail": "No copilot field holds this codex value"
+  },
+  {
+    "plugin": "notes",
+    "code": "REWRITTEN",
+    "subject": "hooks.json",
+    "detail": "Translated 1 hook file(s) to Copilot's single hooks document"
+  }
+]

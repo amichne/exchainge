@@ -1,0 +1,14 @@
+{
+  "name": "notes",
+  "version": "0.3.0",
+  "description": "Capture decisions as notes during a session.",
+  "author": {
+    "name": "Example Maintainers"
+  },
+  "license": "UNLICENSED",
+  "keywords": [
+    "notes"
+  ],
+  "skills": "./skills",
+  "hooks": "./hooks.json"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "pairing",
+  "owner": {
+    "name": "Pairing Maintainers"
+  },
+  "metadata": {
+    "description": "Pair-programming helpers.",
+    "pluginRoot": ".github/plugin"
+  },
+  "plugins": [
+    {
+      "name": "pair",
+      "source": "pair",
+      "description": "Hand work between a driver and a navigator.",
+      "version": "0.3.0",
+      "category": "Engineering",
+      "tags": [
+        "pairing"
+      ],
+      "strict": true
+    }
+  ]
+}

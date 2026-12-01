@@ -1,0 +1,28 @@
+{
+  "name": "pair",
+  "version": "0.3.0",
+  "description": "Hand work between a driver and a navigator.",
+  "author": {
+    "name": "Pairing Maintainers"
+  },
+  "license": "MIT",
+  "keywords": [
+    "pairing",
+    "handoff"
+  ],
+  "skills": "./skills/",
+  "hooks": [
+    "./hooks.json"
+  ],
+  "interface": {
+    "displayName": "Pair",
+    "shortDescription": "Hand work between a driver and a navigator.",
+    "longDescription": "Hand work between a driver and a navigator.",
+    "developerName": "Pairing Maintainers",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ]
+  }
+}

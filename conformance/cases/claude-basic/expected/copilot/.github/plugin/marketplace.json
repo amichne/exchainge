@@ -1,0 +1,28 @@
+{
+  "name": "example-tools",
+  "owner": {
+    "name": "Example Maintainers",
+    "email": "maintainers@example.com"
+  },
+  "metadata": {
+    "description": "Review helpers for example projects.",
+    "pluginRoot": ".github/plugin"
+  },
+  "plugins": [
+    {
+      "name": "review-kit",
+      "source": "review-kit",
+      "version": "1.2.0",
+      "description": "Review a change with a checklist, a reviewer agent, and a session hook.",
+      "author": {
+        "name": "Example Maintainers"
+      },
+      "homepage": "https://example.com/review-kit",
+      "license": "MIT",
+      "keywords": [
+        "review",
+        "checklist"
+      ]
+    }
+  ]
+}

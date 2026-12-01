@@ -1,0 +1,24 @@
+{
+  "name": "notebook",
+  "owner": {
+    "name": "notebook"
+  },
+  "metadata": {
+    "pluginRoot": ".github/plugin"
+  },
+  "plugins": [
+    {
+      "name": "notes",
+      "source": "notes",
+      "version": "0.3.0",
+      "description": "Capture decisions as notes during a session.",
+      "author": {
+        "name": "Example Maintainers"
+      },
+      "license": "UNLICENSED",
+      "keywords": [
+        "notes"
+      ]
+    }
+  ]
+}

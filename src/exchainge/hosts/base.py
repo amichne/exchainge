@@ -6,8 +6,9 @@ import re
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Protocol
 
-from exchainge import lock
+from exchainge import hookformat, lock
 from exchainge.findings import Code, Finding
+from exchainge.hookformat import Format
 from exchainge.ir import (
     Component,
     Kind,
@@ -32,28 +33,41 @@ class Convention:
     """What a host owns inside a plugin directory and how hook commands find it."""
 
     name: str
-    manifest_dir: str
-    root_variable: re.Pattern[str]
-    root_token: str
+    manifest: str
+    """The file or directory inside a plugin that holds the host's own manifest."""
+    root_name: str
+    """The environment variable that hook and MCP commands use to find the plugin."""
+    hooks: Format
     lock: str
     """Where projection writes the lock, beside the host catalog and outside every plugin."""
+
+    @property
+    def root_token(self) -> str:
+        return "${" + self.root_name + "}"
+
+    @property
+    def root_variable(self) -> re.Pattern[str]:
+        name = re.escape(self.root_name)
+        return re.compile(r"\$\{" + name + r"\}|\$" + name + r"\b")
+
+    def owns(self, path: str) -> bool:
+        return path == self.manifest or path.startswith(self.manifest + "/")
 
 
 CLAUDE = Convention(
     "claude",
     ".claude-plugin",
-    re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}|\$CLAUDE_PLUGIN_ROOT\b"),
-    "${CLAUDE_PLUGIN_ROOT}",
+    "CLAUDE_PLUGIN_ROOT",
+    Format.CLAUDE,
     ".claude-plugin/" + lock.FILE_NAME,
 )
 CODEX = Convention(
-    "codex",
-    ".codex-plugin",
-    re.compile(r"\$\{PLUGIN_ROOT\}|\$PLUGIN_ROOT\b"),
-    "${PLUGIN_ROOT}",
-    ".agents/plugins/" + lock.FILE_NAME,
+    "codex", ".codex-plugin", "PLUGIN_ROOT", Format.CLAUDE, ".agents/plugins/" + lock.FILE_NAME
 )
-CONVENTIONS = {c.name: c for c in (CLAUDE, CODEX)}
+COPILOT = Convention(
+    "copilot", "plugin.json", "PLUGIN_ROOT", Format.COPILOT, ".github/plugin/" + lock.FILE_NAME
+)
+CONVENTIONS = {c.name: c for c in (CLAUDE, CODEX, COPILOT)}
 
 
 @dataclass(frozen=True, slots=True)
@@ -111,11 +125,19 @@ class Builder:
         origin = CONVENTIONS.get(market.origin)
         if origin is None:
             raise Rejected("UNSUPPORTED_HOST", f"No conventions for origin {market.origin!r}")
-        owned = origin.manifest_dir + "/"
-        result = {key: file for key, file in tree.items() if not key.startswith(owned)}
-        if origin == self.target:
-            return result
+        result = {key: file for key, file in tree.items() if not origin.owns(key)}
+        if origin != self.target:
+            self._rebase(plugin, origin, result)
+            self._translate_hooks(plugin, origin, result)
+        return result
+
+    def _rebase(self, plugin: Plugin, origin: Convention, result: dict[str, File]) -> None:
+        """Rewrite the origin's plugin-root variable in hook and MCP files."""
         for component in (*plugin.of(Kind.HOOKS), *plugin.of(Kind.MCP)):
+            if component.path not in result:
+                raise Rejected("INVALID_SHAPE", f"{plugin.name}: {component.path} is not a file")
+            if origin.root_name == self.target.root_name:
+                continue
             file = result[component.path]
             before = file.data.decode("utf-8", errors="strict")
             after = origin.root_variable.sub(lambda _: self.target.root_token, before)
@@ -128,7 +150,31 @@ class Builder:
                     f"{origin.root_token} -> {self.target.root_token}; "
                     "target expansion is unverified",
                 )
-        return result
+
+    def _translate_hooks(self, plugin: Plugin, origin: Convention, result: dict[str, File]) -> None:
+        """Convert each hook file in place for Claude-format targets; Copilot merges its own."""
+        if origin.hooks is not self.target.hooks and self.target.hooks is Format.CLAUDE:
+            for component in plugin.of(Kind.HOOKS):
+                commands = self.hook_commands(plugin, component, result, origin.hooks)
+                result[component.path] = File(
+                    hookformat.write(commands, Format.CLAUDE), result[component.path].mode
+                )
+                self.note(
+                    plugin.name,
+                    Code.REWRITTEN,
+                    component.path,
+                    f"Translated {origin.hooks.value} hooks to the {Format.CLAUDE.value} format",
+                )
+
+    def hook_commands(
+        self, plugin: Plugin, component: Component, files: dict[str, File], form: Format
+    ) -> list[hookformat.Command]:
+        """Read one hook file, reporting each value the other hook format cannot hold."""
+
+        def drop(subject: str, detail: str) -> None:
+            self.note(plugin.name, Code.DROPPED, subject, detail)
+
+        return hookformat.read(files[component.path].data, form, component.path, drop)
 
     def dropped(self, owner: str, extensions: JsonObject, redundant: JsonObject) -> None:
         """Report each foreign-host extension value that the target cannot hold."""
