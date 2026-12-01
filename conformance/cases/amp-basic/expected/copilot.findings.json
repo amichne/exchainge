@@ -1,0 +1,20 @@
+[
+  {
+    "plugin": "",
+    "code": "DERIVED",
+    "subject": "owner",
+    "detail": "Copilot catalogs name an owner; used the name"
+  },
+  {
+    "plugin": "craft",
+    "code": "DROPPED",
+    "subject": "amp.entrypoint.skillResultGuidance",
+    "detail": "No copilot field holds this amp value"
+  },
+  {
+    "plugin": "craft",
+    "code": "REFERENCE_ONLY",
+    "subject": "instructions/style.md",
+    "detail": "Copilot plugins here do not register INSTRUCTION components"
+  }
+]

@@ -145,9 +145,24 @@ edited tree on purpose, delete its lock.
 
 ## Gaps in v0
 
-- **Hosts.** Claude, Codex, and Copilot are covered. Amp and Pi are next. Decision
-  (2026-11-30): exchainge generates their entrypoints from the IR, and Slopsentral
-  supplies only policy text through extensions.
+- **Hosts.** Claude, Codex, Copilot, and Amp are covered. Pi is next. Decision
+  (2026-11-30): exchainge generates entrypoints from the IR, and Slopsentral
+  supplies only policy through extensions. Pi's hook runtime (`adapter.ts`,
+  `controls.ts`) manages Slopsentral's private Python runtime and settings. It stays
+  a Slopsentral file that the IR names. Exchainge generates the entrypoint that
+  loads it.
+- **Amp conventions (unverified natively).** Taken from Slopsentral's `harness/amp`
+  branch:
+  - The catalog is `{name, plugins: [{name, path}]}`.
+  - Each bundle has a `package.json` with `type: module` and an `index.js`.
+  - `index.js` registers every skill and returns every instruction as hidden
+    `agent.start` context. It uses Slopsentral's template text exactly.
+  - The optional `extensions.amp.entrypoint.skillResultGuidance` adds Slopsentral's
+    text to scripted skill loads.
+  - Ingest accepts only an `index.js` that exchainge would generate; otherwise it
+    rejects with `UNSUPPORTED_ENTRYPOINT`.
+  - Slopsentral's `capabilities.json` is Slopsentral's own declaration. It arrives
+    as a composed file, not as exchainge output.
 - **Hook semantics.** Event names pass through without validation, so Claude's
   `SessionStart` reaches Copilot unchanged and Copilot's `sessionStart` reaches
   Claude unchanged. Slopsentral publishes Claude-style names to Copilot today. The
@@ -194,9 +209,9 @@ Each slice is one pull request with its own fixtures.
 2. **Copilot host.** Done: ingest, projection, and hook-format translation.
 3. **Composition and instructions.** Done: `COMPOSED` plugins, component sources,
    support `files`, the `INSTRUCTION` kind, and lock `sources`.
-4. **Amp and Pi hosts.** Exchainge generates their entrypoints from skills and
-   instructions. Policy text, such as Slopsentral's script-invocation guidance,
-   arrives through `extensions.amp`.
+4. **Amp and Pi hosts.** Amp is done. For Pi, exchainge generates `package.json`,
+   prompts from agents, and the `native.ts` entrypoint. The hook runtime module
+   arrives as a composed file named in `extensions.pi`.
 5. **Slopsentral adapter.** Make exchainge public. Slopsentral pins it by commit,
    emits IR from its source graph, and runs `exchainge project` for every
    harness. Diff against today's published trees until they match or each

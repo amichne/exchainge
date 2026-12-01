@@ -9,6 +9,7 @@ reports every value the target cannot hold.
 | `claude` | `.claude-plugin/marketplace.json` | `plugins/<name>/.claude-plugin/plugin.json` |
 | `codex` | `.agents/plugins/marketplace.json` | `.agents/plugins/<name>/.codex-plugin/plugin.json` |
 | `copilot` | `.github/plugin/marketplace.json` | `.github/plugin/<name>/plugin.json` |
+| `amp` | `.amp/plugins/marketplace.json` | `.amp/plugins/<name>/index.js` (generated) and `package.json` |
 
 An IR plugin is either a directory (`LOCAL`), a host-native remote spec (`REMOTE`),
 or `COMPOSED` from files anywhere under the marketplace root. A composed plugin

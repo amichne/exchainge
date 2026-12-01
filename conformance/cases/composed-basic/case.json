@@ -1,4 +1,4 @@
 {
   "ir": "market.ir.json",
-  "targets": ["claude", "codex", "copilot"]
+  "targets": ["claude", "codex", "copilot", "amp"]
 }

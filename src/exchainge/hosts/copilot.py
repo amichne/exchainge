@@ -289,31 +289,29 @@ def _components(
 ) -> list[Component]:
     """Discover registered components; record each manifest field that names one."""
 
-    def directory(key: str) -> str:
+    def declared(key: str) -> str | None:
         value = manifest.get(key)
         if isinstance(value, str):
             consumed.add(key)
             return relative(value)
-        return key
+        return None
 
-    agents = directory("agents")
-    components = [
-        *skills_in(files, directory("skills")),
-        *(
+    components: list[Component] = []
+    skills = declared("skills")
+    if skills is not None:
+        components += skills_in(files, skills)
+    agents = declared("agents")
+    if agents is not None:
+        components += [
             Component(Kind.AGENT, _agent_name(key), key)
             for key in files
             if key.startswith(agents + "/")
             and key.count("/") == agents.count("/") + 1
             and key.endswith(".md")
-        ),
-    ]
-    hooks = manifest.get("hooks")
-    if isinstance(hooks, str):
-        consumed.add("hooks")
-        hooks_path = relative(hooks)
-        components.append(Component(Kind.HOOKS, _stem(hooks_path), hooks_path))
-    elif hooks is None and HOOKS in files:
-        components.append(Component(Kind.HOOKS, _stem(HOOKS), HOOKS))
+        ]
+    hooks = declared("hooks")
+    if hooks is not None:
+        components.append(Component(Kind.HOOKS, _stem(hooks), hooks))
     return components
 
 

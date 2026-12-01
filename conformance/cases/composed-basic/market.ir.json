@@ -54,7 +54,14 @@
           "path": "hooks/scope.py",
           "source": "source/hooks/scope.py"
         }
-      ]
+      ],
+      "extensions": {
+        "amp": {
+          "entrypoint": {
+            "skillResultGuidance": "Run bundled scripts through the interpreter named in their shebang."
+          }
+        }
+      }
     },
     {
       "name": "craft-lite",
