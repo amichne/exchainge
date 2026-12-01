@@ -27,10 +27,15 @@ explicit**. Exchainge reports each one as a finding. Nothing is dropped silently
 | Cross-host losses are reported | Golden `<host>.findings.json` per case |
 | Python and the Pkl schema agree on the IR | `test_ir_contract.py`: both accept valid documents and reject the same seven invalid ones |
 | Output is never partial or replacing | CLI tests for existing, nested, symlinked, and missing-component inputs |
+| Every projection is locked, and drift is rejected | `exchainge-lock.json` in every golden tree; the `codex-lock-drift` case rejects with `LOCK_MISMATCH` |
+| Provenance passes through unchanged | The `codex-locked` case carries `provenance` from its input lock to the IR and to both projections |
+| Reprojecting a locked tree is byte-identical | `test_reprojecting_a_locked_projection_is_byte_identical` |
 
 A manual run on Slopsentral's published Codex tree also passed: five plugins and 534
 files went through `convert --from codex --to codex` with no findings. Every
-manifest came back JSON-equal to the original. It does not run in CI.
+manifest came back JSON-equal to the original. It does not run in CI. After the
+provenance slice, the same tree (now 545 files) also passed `verify`, and
+reprojecting the locked output was byte-identical.
 
 None of this shows that a host loads the output. `claude plugin validate` and native
 Codex discovery remain separate evidence.
@@ -100,6 +105,30 @@ Pkl is less suited to the ingestion and projection logic itself. That logic walk
 files, rewrites bytes, merges hook documents, and works in both directions. It
 stays in code.
 
+## Provenance
+
+Slopsentral seals a projection in two phases. It evaluates the plan, digests the
+materialized payloads, then evaluates again with those digests and checks that
+nothing moved. That design follows from a Pkl plan that must name digests it
+cannot compute itself. Exchainge computes the files in code, so one pass is enough:
+it projects every file, then digests the final bytes into the lock.
+
+Three choices differ from Slopsentral's `marketplace-lock.json`:
+
+- **Per-file digests, not per component.** A component-level lock depends on what
+  the target registers. Codex does not register Claude agents, so re-ingesting a
+  Codex projection finds fewer components than the IR that produced it. Per-file
+  digests are host-neutral, name the exact file that drifted, and catch added files.
+- **Executable bits are locked.** Git preserves them, and a script that loses its
+  bit breaks as surely as one whose bytes change.
+- **Provenance is input.** `sourceDigest` and `generatedAt` come from the IR,
+  stated by the producer. Exchainge reads no clock and no Git state, so identical
+  inputs give identical locks.
+
+Ingest verifies a lock whenever one is present. A stale lock fails loudly rather
+than passing on provenance that no longer describes the tree. To re-ingest an
+edited tree on purpose, delete its lock.
+
 ## Gaps in v0
 
 - **Hosts.** Only Claude and Codex are covered. Copilot comes next, because its
@@ -111,8 +140,9 @@ stays in code.
 - **Claude custom paths.** Custom `commands`, `agents`, and `skills` paths, and
   inline `hooks` or `mcpServers` objects, are kept only as extensions.
 - **Codex agents.** Slopsentral's `agents/*.toml` files are copied but not modeled.
-- **Provenance.** `marketplace-lock.json`, digests, and the two-phase seal are not
-  ported yet.
+- **Provenance.** Ported as `exchainge-lock.json`; see [Provenance](#provenance).
+  Slopsentral's `sourcePath` mapping from authored source to plugin paths is not
+  carried. It belongs to the Slopsentral adapter slice.
 - **Formatting.** Round trips are equal as JSON, not byte for byte.
 - **Instructions.** Slopsentral's `INSTRUCTION` kind has no IR equivalent yet. Both
   hosts deliver instructions through hooks.
@@ -123,8 +153,7 @@ stays in code.
 
 Each slice is one pull request with its own fixtures.
 
-1. **Provenance.** Port digests and the seal into a host-neutral
-   `exchainge-lock.json`.
+1. **Provenance.** Done: a host-neutral `exchainge-lock.json`, verified on ingest.
 2. **Copilot host.** Ingest and project, with a fixture taken from Slopsentral's
    `.github/plugin`.
 3. **Slopsentral adapter.** Slopsentral emits IR in place of its plan input and runs

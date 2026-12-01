@@ -7,17 +7,21 @@ import shutil
 from typing import TYPE_CHECKING
 
 import pytest
-from support import CASES, UPDATE, case_spec, tree
+from support import CASES, REJECTED_CASES, UPDATE, case_spec, rejection, tree
 
 from exchainge import ir
 from exchainge.hosts import HOSTS
-from exchainge.jsonvalue import dumps
+from exchainge.jsonvalue import Rejected, dumps
 from exchainge.publish import publish
 
 if TYPE_CHECKING:
     from pathlib import Path
 
 PROJECTIONS = [(case, target) for case in CASES for target in case_spec(case)[1]]
+
+
+def _ids(value: object) -> str:
+    return value if isinstance(value, str) else getattr(value, "name", str(value))
 
 
 def _golden(path: Path, actual: bytes) -> bytes:
@@ -34,9 +38,15 @@ def test_ingest_matches_golden_ir(case: Path) -> None:
     assert actual == _golden(case / "expected/ir.json", actual)
 
 
-@pytest.mark.parametrize(
-    ("case", "target"), PROJECTIONS, ids=lambda v: v if isinstance(v, str) else v.name
-)
+@pytest.mark.parametrize("case", REJECTED_CASES, ids=lambda c: c.name)
+def test_ingest_rejects_with_the_expected_code(case: Path) -> None:
+    origin, _ = case_spec(case)
+    with pytest.raises(Rejected) as outcome:
+        _ = HOSTS[origin].ingest(case / "input")
+    assert outcome.value.code == rejection(case)
+
+
+@pytest.mark.parametrize(("case", "target"), PROJECTIONS, ids=_ids)
 def test_projection_matches_golden_tree(case: Path, target: str, tmp_path: Path) -> None:
     origin, _ = case_spec(case)
     projection = HOSTS[target].project(HOSTS[origin].ingest(case / "input"), case / "input")
@@ -61,10 +71,23 @@ def test_projecting_to_the_origin_host_round_trips(case: Path, tmp_path: Path) -
     assert projection.findings == ()
     assert ir.encode(host.ingest(tmp_path / "out")) == ir.encode(market)
     source, output = tree(case / "input"), tree(tmp_path / "out")
-    assert source.keys() == output.keys()
+    assert output.keys() == source.keys() | {host.convention.lock}
     for path, (data, executable) in source.items():
         assert output[path][1] == executable, path
         if path.endswith(".json"):
             assert json.loads(output[path][0]) == json.loads(data), path
         else:
             assert output[path][0] == data, path
+
+
+@pytest.mark.parametrize(("case", "target"), PROJECTIONS, ids=_ids)
+def test_reprojecting_a_locked_projection_is_byte_identical(
+    case: Path, target: str, tmp_path: Path
+) -> None:
+    origin, _ = case_spec(case)
+    first = HOSTS[target].project(HOSTS[origin].ingest(case / "input"), case / "input")
+    publish(first.files, tmp_path / "first")
+    again = HOSTS[target].project(HOSTS[target].ingest(tmp_path / "first"), tmp_path / "first")
+
+    assert again.files == first.files
+    assert again.findings == ()

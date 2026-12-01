@@ -36,6 +36,28 @@ existing directory.
 A rejection prints `{"type": "REJECTED", "code": ..., "message": ...}` to stderr and
 exits 1, leaving no output behind. Usage errors exit 2.
 
+## Locks
+
+Every projection writes `exchainge-lock.json` beside the host catalog. The lock
+records each local plugin's directory, the SHA-256 of every file below it, and which
+files are executable. It also carries the IR's `provenance`, a source digest and a
+timestamp stated by the producer. Exchainge never invents either value.
+
+Ingest checks a tree against its lock whenever one is present. Any added, removed,
+or changed file, or a changed executable bit, rejects the ingest with
+`LOCK_MISMATCH`. `verify` runs the same check and also requires a lock:
+
+```sh
+bin/exchainge verify --from codex --source /tmp/codex
+```
+
+```json
+{"type": "VERIFIED", "host": "codex", "marketplace": "example-tools", "plugins": 1}
+```
+
+A lock shows that the bytes match the projection. It does not show that a host
+loads them.
+
 ## Findings
 
 | Code | Meaning |
@@ -52,9 +74,12 @@ A same-host projection produces no findings.
 
 - [`schema/Ir.pkl`](schema/Ir.pkl) defines the IR. `schema/Check.pkl` validates an
   IR file: `pkl eval -p input=file:///abs/market.ir.json schema/Check.pkl`.
+- [`schema/Lock.pkl`](schema/Lock.pkl) defines the lock. `schema/CheckLock.pkl`
+  validates a lock file the same way.
 - [`conformance/`](conformance) holds the executable specification. Each case has
-  native input trees, the golden IR, golden projections, and findings. There are
-  also IR documents that every implementation must accept or reject.
+  native input trees, plus either the golden IR, projections, and findings, or the
+  code its ingest must reject with (`"rejects"` in `case.json`). There are also IR
+  and lock documents that every implementation must accept or reject.
 - [`docs/evaluation.md`](docs/evaluation.md) explains the design, the decision to use
   Pkl, the gaps in v0, and the path to a Go implementation.
 

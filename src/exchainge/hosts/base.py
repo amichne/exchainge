@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Protocol
 
+from exchainge import lock
 from exchainge.findings import Code, Finding
 from exchainge.ir import (
     Component,
@@ -34,6 +35,8 @@ class Convention:
     manifest_dir: str
     root_variable: re.Pattern[str]
     root_token: str
+    lock: str
+    """Where projection writes the lock, beside the host catalog and outside every plugin."""
 
 
 CLAUDE = Convention(
@@ -41,12 +44,14 @@ CLAUDE = Convention(
     ".claude-plugin",
     re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}|\$CLAUDE_PLUGIN_ROOT\b"),
     "${CLAUDE_PLUGIN_ROOT}",
+    ".claude-plugin/" + lock.FILE_NAME,
 )
 CODEX = Convention(
     "codex",
     ".codex-plugin",
     re.compile(r"\$\{PLUGIN_ROOT\}|\$PLUGIN_ROOT\b"),
     "${PLUGIN_ROOT}",
+    ".agents/plugins/" + lock.FILE_NAME,
 )
 CONVENTIONS = {c.name: c for c in (CLAUDE, CODEX)}
 
@@ -71,6 +76,7 @@ class Builder:
     target: Convention
     files: dict[str, File] = field(default_factory=dict[str, File])
     findings: list[Finding] = field(default_factory=list[Finding])
+    roots: list[tuple[Plugin, str]] = field(default_factory=list[tuple[Plugin, str]])
 
     def add(self, path: str, file: File) -> None:
         if self.files.setdefault(path, file) != file:
@@ -82,7 +88,12 @@ class Builder:
     def note(self, plugin: str, code: Code, subject: str, detail: str) -> None:
         self.findings.append(Finding(plugin, code, subject, detail))
 
-    def done(self) -> Projection:
+    def place(self, plugin: Plugin, root: str) -> None:
+        """Record where a local plugin's directory lands, so the lock can digest it."""
+        self.roots.append((plugin, root))
+
+    def done(self, market: Marketplace) -> Projection:
+        self.json(self.target.lock, lock.build(self.target.name, market, self.roots, self.files))
         return Projection(dict(sorted(self.files.items())), tuple(sorted(self.findings)))
 
     def payload(self, market: Marketplace, plugin: Plugin, root: Path) -> dict[str, File]:
@@ -135,6 +146,11 @@ class Builder:
                             f"{host}.{section}.{key}",
                             f"No {self.target.name} field holds this {host} value",
                         )
+
+
+def locked(root: Path, convention: Convention, market: Marketplace) -> Marketplace:
+    """Verify the tree's lock, if any, and carry its provenance into the IR."""
+    return replace(market, provenance=lock.verify(root, convention.lock, convention.name, market))
 
 
 def redundant_fields(plugin: Plugin) -> JsonObject:

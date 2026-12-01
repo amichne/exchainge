@@ -1,0 +1,35 @@
+/// Decode a lock JSON file named by `-p input=<uri>` and render it through the typed schema.
+@ModuleInfo { minPklVersion = "0.32.0" }
+module exchainge.CheckLock
+
+import "pkl:json"
+
+import "Check.pkl"
+import "Ir.pkl"
+import "Lock.pkl"
+
+function plugin(raw: Dynamic): Lock.LockedPlugin = (
+  Check.checked(raw, List("name", "path", "files", "executables")).toTyped(Lock.LockedPlugin)
+) {
+  files = new Mapping<Ir.RelativePath, Lock.Digest> {
+    for (key, value in raw.files.toMap()) { [key] = value }
+  }
+  executables = new Listing<Ir.RelativePath> { for (p in raw.executables) { p } }
+}
+
+function lock(raw: Dynamic): Lock.Lock = (
+  Check.checked(
+    raw,
+    List("type", "schemaVersion", "host", "marketplace", "provenance", "plugins"),
+  ).toTyped(Lock.Lock)
+) {
+  provenance =
+    if (raw.getPropertyOrNull("provenance") == null) null
+    else Check.checked(raw.provenance, List("sourceDigest", "generatedAt")).toTyped(Ir.Provenance)
+  plugins = new Listing<Lock.LockedPlugin> { for (p in raw.plugins) { plugin(p) } }
+}
+
+output {
+  value = lock((new json.Parser {}).parse(read(read("prop:input"))) as Dynamic)
+  renderer = new JsonRenderer { omitNullProperties = true }
+}

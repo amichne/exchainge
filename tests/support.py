@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from exchainge.jsonvalue import Json
 
 ROOT = Path(__file__).resolve().parent.parent
-CASES = sorted(p for p in (ROOT / "conformance/cases").iterdir() if p.is_dir())
+ALL_CASES = sorted(p for p in (ROOT / "conformance/cases").iterdir() if p.is_dir())
 UPDATE = os.environ.get("EXCHAINGE_UPDATE_GOLDENS") == "1"
 EXECUTABLE = 0o111
 
@@ -20,6 +20,16 @@ EXECUTABLE = 0o111
 def case_spec(case: Path) -> tuple[str, list[str]]:
     spec = json.loads((case / "case.json").read_bytes())
     return spec["origin"], spec["targets"]
+
+
+def rejection(case: Path) -> str | None:
+    """The code an ingest of this case must reject with, or None for an accepted case."""
+    code = json.loads((case / "case.json").read_bytes()).get("rejects")
+    return code if isinstance(code, str) else None
+
+
+CASES = [case for case in ALL_CASES if rejection(case) is None]
+REJECTED_CASES = [case for case in ALL_CASES if rejection(case) is not None]
 
 
 def tree(root: Path) -> dict[str, tuple[bytes, bool]]:
@@ -31,7 +41,7 @@ def tree(root: Path) -> dict[str, tuple[bytes, bool]]:
     }
 
 
-def pkl_check(document: Path) -> subprocess.CompletedProcess[str]:
+def pkl_check(document: Path, schema: str = "Check.pkl") -> subprocess.CompletedProcess[str]:
     pkl = os.environ.get("PKL_BIN", "pkl")
     return subprocess.run(
         [
@@ -43,7 +53,7 @@ def pkl_check(document: Path) -> subprocess.CompletedProcess[str]:
             "never",
             "-p",
             "input=" + document.resolve().as_uri(),
-            str(ROOT / "schema/Check.pkl"),
+            str(ROOT / "schema" / schema),
         ],
         capture_output=True,
         text=True,

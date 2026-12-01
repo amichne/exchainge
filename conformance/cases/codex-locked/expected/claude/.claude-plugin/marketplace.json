@@ -1,0 +1,13 @@
+{
+  "name": "notebook",
+  "owner": {
+    "name": "notebook"
+  },
+  "plugins": [
+    {
+      "name": "notes",
+      "source": "./plugins/notes",
+      "description": "Capture decisions as notes during a session."
+    }
+  ]
+}

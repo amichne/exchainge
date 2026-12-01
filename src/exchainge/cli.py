@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from exchainge import ir
+from exchainge import ir, lock
 from exchainge.hosts import HOSTS
 from exchainge.jsonvalue import JsonObject, Rejected, dumps, load
 from exchainge.publish import fresh_target, publish
@@ -34,6 +34,11 @@ def _parser() -> argparse.ArgumentParser:
     }
     for name, summary, flags in (
         ("ingest", "Print the IR of a native marketplace.", ("--from", "--source")),
+        (
+            "verify",
+            "Check a projected marketplace against its exchainge lock.",
+            ("--from", "--source"),
+        ),
         (
             "project",
             "Project an IR file into a new directory.",
@@ -80,6 +85,19 @@ def run(argv: Sequence[str]) -> bytes:
     source = _source(args.source)
     if command == "ingest":
         return dumps(ir.encode(HOSTS[args.origin].ingest(source)))
+    if command == "verify":
+        host = HOSTS[args.origin]
+        if not lock.present(source, host.convention.lock):
+            raise Rejected("MISSING_LOCK", f"{host.convention.lock} does not exist")
+        market = host.ingest(source)
+        return dumps(
+            {
+                "type": "VERIFIED",
+                "host": args.origin,
+                "marketplace": market.name,
+                "plugins": sum(isinstance(p.source, ir.LocalSource) for p in market.plugins),
+            }
+        )
     if command == "project":
         ir_path = Path(args.ir)
         try:

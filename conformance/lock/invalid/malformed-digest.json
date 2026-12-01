@@ -1,0 +1,16 @@
+{
+  "type": "EXCHAINGE_LOCK",
+  "schemaVersion": 1,
+  "host": "codex",
+  "marketplace": "invalid",
+  "plugins": [
+    {
+      "name": "solo",
+      "path": ".agents/plugins/solo",
+      "files": {
+        "SKILL.md": "md5:d41d8cd98f00b204e9800998ecf8427e"
+      },
+      "executables": []
+    }
+  ]
+}
