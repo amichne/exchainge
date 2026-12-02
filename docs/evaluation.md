@@ -178,6 +178,10 @@ edited tree on purpose, delete its lock.
     `agent.start` context. It uses Slopsentral's template text exactly.
   - The optional `extensions.amp.entrypoint.skillResultGuidance` adds Slopsentral's
     text to scripted skill loads.
+  - The optional `extensions.amp.entrypoint.instructionLoader` names a module inside
+    the plugin that exports `loadInstructions(baseUrl, paths)`. `index.js` imports it
+    and uses the blocks it returns in place of reading each instruction file. The
+    path must name a plugin file, or projection rejects with `INVALID_EXTENSION`.
   - Ingest accepts only an `index.js` that xchg would generate; otherwise it
     rejects with `UNSUPPORTED_ENTRYPOINT`.
   - Slopsentral's `capabilities.json` is Slopsentral's own declaration. It arrives

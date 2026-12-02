@@ -1,0 +1,60 @@
+{
+  "type": "XCHG_MARKETPLACE",
+  "schemaVersion": 1,
+  "origin": "amp",
+  "name": "workshop",
+  "plugins": [
+    {
+      "name": "craft",
+      "source": {
+        "type": "LOCAL",
+        "path": ".amp/plugins/craft"
+      },
+      "version": "2.0.0",
+      "description": "Plan, critique, and scope a change.",
+      "components": [
+        {
+          "kind": "SKILL",
+          "name": "plan",
+          "path": "skills/plan"
+        },
+        {
+          "kind": "INSTRUCTION",
+          "name": "style",
+          "path": "instructions/style.md"
+        }
+      ],
+      "extensions": {
+        "amp": {
+          "entrypoint": {
+            "skillResultGuidance": "Run bundled scripts through the interpreter named in their shebang.",
+            "instructionLoader": "hooks/load.mjs"
+          }
+        }
+      }
+    },
+    {
+      "name": "craft-lite",
+      "source": {
+        "type": "LOCAL",
+        "path": ".amp/plugins/craft-lite"
+      },
+      "version": "2.0.0",
+      "description": "Plan a change.",
+      "components": [
+        {
+          "kind": "SKILL",
+          "name": "plan",
+          "path": "skills/plan"
+        }
+      ],
+      "extensions": {
+        "amp": {
+          "entrypoint": {
+            "instructionLoader": "load.mjs"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "plugin": "craft",
+    "code": "DROPPED",
+    "subject": "amp.entrypoint.instructionLoader",
+    "detail": "No pi field holds this amp value"
+  },
+  {
+    "plugin": "craft",
+    "code": "DROPPED",
+    "subject": "amp.entrypoint.skillResultGuidance",
+    "detail": "No pi field holds this amp value"
+  },
+  {
+    "plugin": "craft-lite",
+    "code": "DROPPED",
+    "subject": "amp.entrypoint.instructionLoader",
+    "detail": "No pi field holds this amp value"
+  }
+]

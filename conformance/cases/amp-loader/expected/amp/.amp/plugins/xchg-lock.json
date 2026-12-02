@@ -1,0 +1,41 @@
+{
+  "type": "XCHG_LOCK",
+  "schemaVersion": 1,
+  "host": "amp",
+  "marketplace": "workshop",
+  "plugins": [
+    {
+      "name": "craft",
+      "path": ".amp/plugins/craft",
+      "files": {
+        "agents/critic.md": "sha256:bd506c3c71f09a4b143e0e6fc05b5c3bd554fdef90493ed59383adc3e95f63d5",
+        "hooks/load.mjs": "sha256:3f7c3658bb0a303f2ef5e2c8fb8fd17724b782495faee250c99688f3d028aba5",
+        "hooks/scope.hooks.json": "sha256:a0ca4e70324ad4c9042a829d592fce8a22e5e61319da4eaebe6bfeb0e2ce3882",
+        "hooks/scope.py": "sha256:d580bbb3d498c925f86299126102632284fe753cc97948f4af12fc6f99f9891c",
+        "index.js": "sha256:1dc08098c4eea423dbf903823e49687be94281e7cfb2fcf95321e6f275802031",
+        "instructions/style.md": "sha256:07786a12a843fd82314fa16af03c9b00517a31c2763a3f1018e982a6be8857f3",
+        "package.json": "sha256:2442c559086890460a4fd64127ef0c8e2e3176e854778060d69c496ec62b676e",
+        "skills/plan/SKILL.md": "sha256:a7ace9b19e2a29e2db76da7d67de391aca305bcd5e31acb5d70e4c8a8dc5df07",
+        "skills/plan/scripts/plan.py": "sha256:7d1e56d4e0a93332d01b2cd47208ab827b40ad27dc7503e7561f389886471735"
+      },
+      "executables": [
+        "hooks/scope.py",
+        "skills/plan/scripts/plan.py"
+      ]
+    },
+    {
+      "name": "craft-lite",
+      "path": ".amp/plugins/craft-lite",
+      "files": {
+        "index.js": "sha256:7c3c179efabc6399fe4898416af50dca8d2eb06d6f2fa8a1d95c501a1e299acc",
+        "load.mjs": "sha256:3f7c3658bb0a303f2ef5e2c8fb8fd17724b782495faee250c99688f3d028aba5",
+        "package.json": "sha256:2442c559086890460a4fd64127ef0c8e2e3176e854778060d69c496ec62b676e",
+        "skills/plan/SKILL.md": "sha256:a7ace9b19e2a29e2db76da7d67de391aca305bcd5e31acb5d70e4c8a8dc5df07",
+        "skills/plan/scripts/plan.py": "sha256:7d1e56d4e0a93332d01b2cd47208ab827b40ad27dc7503e7561f389886471735"
+      },
+      "executables": [
+        "skills/plan/scripts/plan.py"
+      ]
+    }
+  ]
+}

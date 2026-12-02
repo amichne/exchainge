@@ -1,0 +1,18 @@
+{
+  "name": "workshop-pi",
+  "version": "2.0.0",
+  "description": "",
+  "type": "module",
+  "keywords": [
+    "pi-package"
+  ],
+  "pi": {
+    "skills": [
+      "./craft/skills/plan"
+    ],
+    "prompts": [],
+    "extensions": [
+      "./craft/native.ts"
+    ]
+  }
+}

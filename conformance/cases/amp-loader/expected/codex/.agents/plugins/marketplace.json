@@ -1,0 +1,32 @@
+{
+  "name": "workshop",
+  "interface": {
+    "displayName": "Workshop"
+  },
+  "plugins": [
+    {
+      "name": "craft",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/craft"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "craft-lite",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/craft-lite"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

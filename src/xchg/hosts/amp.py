@@ -1,7 +1,8 @@
 """Amp directory plugins: `.amp/plugins/marketplace.json` plus bundles with a generated `index.js`.
 
 The entrypoint registers every skill and returns every instruction file as hidden
-context when an agent starts. Agents, commands, hooks, and MCP files are copied as
+context when an agent starts, read directly or through a producer-supplied loader
+module (`extensions.amp.entrypoint.instructionLoader`). Agents, commands, hooks, and MCP files are copied as
 reference material. The shapes follow Slopsentral's published `harness/amp` output;
 native Amp discovery is unverified here.
 
@@ -13,6 +14,7 @@ from __future__ import annotations
 
 import json
 import re
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from xchg.findings import Code
@@ -50,13 +52,19 @@ ENTRYPOINT = "index.js"
 PACKAGE = "package.json"
 DESCRIPTION_LIMIT = 300
 GUIDANCE = "skillResultGuidance"
+LOADER = "instructionLoader"
+LOADER_CALL = "loadInstructions(new URL('.', import.meta.url), "
 
 _PARTS = re.compile(
     r"export const description = (?P<description>\".*\");\n.*?"
-    r"const instructions = (?P<instructions>\[.*?\])\n    \.map.*?"
+    r"const instructions = (?:loadInstructions\(new URL\('\.', import\.meta\.url\), )?"
+    r"(?P<instructions>\[.*?\])(?:\);\n|\n    \.map).*?"
     r"for \(const path of (?P<skills>\[.*?\])\) \{"
     r"(?:.*?const guidance = (?P<guidance>\".*?\");\n)?",
     re.DOTALL,
+)
+_LOADER_IMPORT = re.compile(
+    r"^import \{ loadInstructions \} from '\./(?P<loader>[^']+)';$", re.MULTILINE
 )
 
 
@@ -64,25 +72,48 @@ def _literal(value: Json) -> str:
     return json.dumps(value, indent=2, ensure_ascii=False)
 
 
+@dataclass(frozen=True, slots=True)
+class Options:
+    """Optional entrypoint behavior, from `extensions.amp.entrypoint`.
+
+    `guidance` is text appended to scripted skill loads. `loader` is a module inside the
+    plugin that exports `loadInstructions(baseUrl, paths)`; it returns the context blocks
+    in place of reading each instruction file.
+    """
+
+    guidance: str | None = None
+    loader: str | None = None
+
+
 def entrypoint(
     plugin: str,
     description: str,
     instructions: list[str],
     skills: list[str],
-    guidance: str | None,
+    options: Options,
 ) -> bytes:
-    """Render the Amp entrypoint; the guidance variant appends text to scripted skill loads."""
-    head = (
-        "import { existsSync, readFileSync } from 'node:fs';\n"
-        if guidance is not None
-        else "import { readFileSync } from 'node:fs';\n"
-    )
+    """Render the Amp entrypoint."""
+    guidance, loader = options.guidance, options.loader
+    if loader is None:
+        head = (
+            "import { existsSync, readFileSync } from 'node:fs';\n"
+            if guidance is not None
+            else "import { readFileSync } from 'node:fs';\n"
+        )
+        load = (
+            f"  const instructions = {_literal(list[Json](instructions))}\n"
+            "    .map(path => readFileSync(new URL(path, import.meta.url), 'utf8').trim());\n"
+        )
+    else:
+        head = ("import { existsSync } from 'node:fs';\n" if guidance is not None else "") + (
+            f"import {{ loadInstructions }} from './{loader}';\n"
+        )
+        load = f"  const instructions = {LOADER_CALL}{_literal(list[Json](instructions))});\n"
     body = (
         f"\nexport const description = {_literal(description)};\n\n"
         "export default async function (amp) {\n"
         "  // Read required context before registering anything; a missing payload fails loading.\n"
-        f"  const instructions = {_literal(list[Json](instructions))}\n"
-        "    .map(path => readFileSync(new URL(path, import.meta.url), 'utf8').trim());\n"
+        + load
     )
     if guidance is None:
         body += (
@@ -162,10 +193,17 @@ class Amp:
         instructions = [str(p) for p in json.loads(parts["instructions"])]
         skills = [str(p) for p in json.loads(parts["skills"])]
         guidance = None if parts["guidance"] is None else str(json.loads(parts["guidance"]))
-        if entrypoint(name, description, instructions, skills, guidance) != script:
+        found = _LOADER_IMPORT.search(script.decode("utf-8"))
+        loader = None if found is None else relative(found["loader"])
+        if entrypoint(name, description, instructions, skills, Options(guidance, loader)) != script:
             raise Rejected("UNSUPPORTED_ENTRYPOINT", f"{name}: index.js is not a generated entry")
+        options: JsonObject = {}
         if guidance is not None:
-            extension["entrypoint"] = {GUIDANCE: guidance}
+            options[GUIDANCE] = guidance
+        if loader is not None:
+            options[LOADER] = loader
+        if options:
+            extension["entrypoint"] = options
         components = [
             *(Component(Kind.SKILL, relative(p).rsplit("/", 1)[-1], relative(p)) for p in skills),
             *(Component(Kind.INSTRUCTION, _stem(relative(p)), relative(p)) for p in instructions),
@@ -232,11 +270,11 @@ class Amp:
         if package_extras is not None:
             package.update(without(package_extras, {"type", "version"}))
         build.json(root_path + "/" + PACKAGE, package)
-        build.add(root_path + "/" + ENTRYPOINT, File(self._entrypoint(build, plugin), 0o644))
+        build.add(root_path + "/" + ENTRYPOINT, File(self._entrypoint(build, plugin, files), 0o644))
         build.place(plugin, root_path)
         return entry
 
-    def _entrypoint(self, build: Builder, plugin: Plugin) -> bytes:
+    def _entrypoint(self, build: Builder, plugin: Plugin, files: dict[str, File]) -> bytes:
         description = plugin.description or ""
         if plugin.description is None:
             build.note(plugin.name, Code.DERIVED, "description", "Amp exports an empty description")
@@ -250,6 +288,15 @@ class Amp:
             )
         options = section(plugin.extensions, "amp", "entrypoint") or {}
         guidance = options.get(GUIDANCE)
+        loader = options.get(LOADER)
+        if loader is not None:
+            if not isinstance(loader, str):
+                raise Rejected("INVALID_EXTENSION", f"{plugin.name}: {LOADER} must be a path")
+            loader = relative(loader)
+            if loader not in files:
+                raise Rejected(
+                    "INVALID_EXTENSION", f"{plugin.name}: {LOADER} {loader} is not a plugin file"
+                )
         for component in plugin.components:
             if component.kind not in {Kind.SKILL, Kind.INSTRUCTION}:
                 build.note(
@@ -263,7 +310,7 @@ class Amp:
             description,
             [c.path for c in sorted(plugin.of(Kind.INSTRUCTION), key=lambda c: c.name)],
             [c.path for c in sorted(plugin.of(Kind.SKILL), key=lambda c: c.name)],
-            guidance if isinstance(guidance, str) else None,
+            Options(guidance if isinstance(guidance, str) else None, loader),
         )
 
 
